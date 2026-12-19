@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hamad's Lunchbox Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1d14;font-family:Fredoka,'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;color:#3b2414;touch-action:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1600px;height:900px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#f6e7cf}
+.abs{position:absolute}
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+img{-webkit-user-drag:none;pointer-events:none}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.btn{position:absolute;border:0;border-radius:28px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(#ffb02e,#f07d12);box-shadow:0 6px 0 #b4550a,0 10px 18px rgba(0,0,0,.25);text-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .08s}
+.btn:active,.btn.pr{transform:translateY(4px);box-shadow:0 2px 0 #b4550a,0 4px 8px rgba(0,0,0,.25)}
+.btn.g{background:linear-gradient(#7fd85a,#3ea52b);box-shadow:0 6px 0 #2a7a1c,0 10px 18px rgba(0,0,0,.25)}
+.btn.b{background:linear-gradient(#6cc4ff,#2b86e0);box-shadow:0 6px 0 #1b5ea6,0 10px 18px rgba(0,0,0,.25)}
+.btn.p{background:linear-gradient(#ff8fc0,#e2508f);box-shadow:0 6px 0 #a42e62,0 10px 18px rgba(0,0,0,.25)}
+.btn.w{background:linear-gradient(#fffaf0,#f1dfc0);color:#6b3d17;text-shadow:none;box-shadow:0 6px 0 #c9a77a,0 10px 18px rgba(0,0,0,.2)}
+.btn[disabled]{filter:grayscale(.8) brightness(.9);opacity:.7}
+.ibtn{position:absolute;width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,250,240,.95);box-shadow:0 5px 0 #c9a77a,0 8px 14px rgba(0,0,0,.25);font-size:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b3d17}
+.ibtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a77a}
+.pill{position:absolute;height:62px;border-radius:31px;background:rgba(255,250,240,.95);box-shadow:0 4px 0 #c9a77a,0 8px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;padding:0 20px 0 8px;font-weight:700;font-size:32px;color:#6b3d17}
+.pill img{width:48px;height:48px;object-fit:contain}
+.panel{background:linear-gradient(#fff9ee,#f6e3c4);border-radius:34px;box-shadow:0 0 0 6px #e2b77d,0 0 0 12px #a0622c,0 20px 40px rgba(0,0,0,.35)}
+.modal{position:absolute;inset:0;background:rgba(40,22,8,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.title{font-weight:700;color:#7a3e10;text-align:center}
+#credit{position:absolute;bottom:4px;right:14px;text-align:right;font-size:18px;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;z-index:90;font-weight:600}
+/* play */
+#cust{position:absolute;width:600px;height:600px;left:500px;transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+#cust img{position:absolute;left:0;right:0;bottom:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 100%}
+#cust.idle img{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,.988)}}
+#cust.hop img{animation:hop .5s}
+@keyframes hop{30%{transform:translateY(-34px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.04,.96)}}
+#cust.shake img{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+#counter{position:absolute;left:0;right:0;bottom:0;background-size:1600px 900px;background-position:bottom center;pointer-events:none}
+#hamad{position:absolute;left:10px;bottom:-12px;width:330px;height:420px;z-index:6}
+#hamad img{position:absolute;bottom:0;left:0;right:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 100%}
+#hamad.cheer img{animation:hop .6s}
+#bubble{position:absolute;left:1000px;top:62px;width:520px;min-height:150px;padding:22px 26px 26px;background:#fff;border-radius:36px;box-shadow:0 10px 0 rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.25);font-size:36px;font-weight:600;line-height:1.25;color:#3b2414;z-index:8;transform-origin:0 60%;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+#bubble:before{content:'';position:absolute;left:-34px;top:70px;border:22px solid transparent;border-right:36px solid #fff;border-left:0}
+#bubble.hide{transform:scale(.3);opacity:0;pointer-events:none}
+#bubble .say{display:block}
+#bubble .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#bubble .chip{display:flex;align-items:center;gap:6px;background:#fff4e0;border:3px solid #f2c98e;border-radius:20px;padding:4px 14px 4px 6px;font-size:26px;color:#7a3e10}
+#bubble .chip img{width:54px;height:54px;object-fit:contain}
+#bubble .chip.ok{background:#dff6d4;border-color:#7cc95e}
+#bubble .tag{background:#ffe36b;border-radius:10px;padding:0 4px}
+#sPlay.ask #box,#sPlay.ask #bell{opacity:0;pointer-events:none;transition:opacity .3s}
+#rep{position:absolute;right:-26px;top:-26px;width:64px;height:64px;font-size:30px}
+#pat{height:14px;border-radius:7px;background:#f1e2cc;margin-top:16px;overflow:hidden}
+#pat i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a59,#ffc53d 40%,#6fd14f 70%);transform-origin:0 0}
+#answers{position:absolute;left:990px;top:330px;width:560px;display:none;flex-direction:column;gap:22px;z-index:12}
+#answers.on{display:flex}
+#answers .btn{position:relative;height:88px;font-size:38px}
+#tray{position:absolute;left:330px;top:744px;width:830px;height:150px;border-radius:30px;background:linear-gradient(#fff6e6,#f3d9b0);box-shadow:0 0 0 5px #d6a066,0 10px 20px rgba(0,0,0,.35);z-index:10}
+#tabs{position:absolute;left:330px;top:690px;height:60px;display:flex;gap:8px;z-index:9}
+.tab{height:62px;padding:0 13px;border-radius:22px 22px 0 0;background:#e8c597;color:#7a4a1e;font-size:23px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.tab.on{background:#fff6e6;color:#c2560e;transform:translateY(-6px)}
+.tab img{width:34px;height:34px;object-fit:contain}
+#items{position:absolute;left:60px;right:60px;top:8px;bottom:8px;display:flex;gap:6px;overflow:hidden}
+.food{flex:0 0 112px;height:134px;position:relative;cursor:pointer;border-radius:22px;touch-action:none}
+.food:active{background:rgba(255,200,120,.35)}
+.food img{position:absolute;left:8px;top:2px;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.food span{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:20px;font-weight:600;color:#6b3d17;white-space:nowrap}
+.food.special:after{content:'★';position:absolute;right:4px;top:0;color:#ffb300;font-size:30px;text-shadow:0 2px 0 #b06a00}
+.arr{position:absolute;top:35px;width:50px;height:80px;border-radius:16px;background:#e8c597;color:#7a4a1e;font-size:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+#box{position:absolute;left:1180px;top:498px;width:270px;height:300px;z-index:11;cursor:pointer}
+#box>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(0,0,0,.3))}
+#slots{position:absolute;left:34px;right:34px;top:150px;height:120px;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;justify-items:center}
+#slots .it{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));pointer-events:auto;animation:drop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{0%{transform:translateY(-60px) scale(.6)}100%{transform:none}}
+#box.glow>img{filter:drop-shadow(0 0 18px #ffe066) drop-shadow(0 10px 8px rgba(0,0,0,.3))}
+#bell{position:absolute;left:1452px;top:640px;width:140px;height:118px;z-index:11;cursor:pointer}
+#bell img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+#bell.ready img{animation:bellp 1s infinite}
+@keyframes bellp{50%{transform:scale(1.1) rotate(-6deg)}}
+#bell.ring img{animation:ring .5s}
+@keyframes ring{20%{transform:rotate(-16deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:20}
+#hud>*{pointer-events:auto}
+#dots{position:absolute;left:0;right:0;top:20px;margin:auto;display:flex;gap:10px;justify-content:center;width:max-content}
+#dots i{width:34px;height:34px;border-radius:50%;background:rgba(255,250,240,.8);box-shadow:0 3px 0 #c9a77a;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
+#dots i.cur{background:#ffd34d;transform:scale(1.25)}
+#dots i.done{background:#7fd85a;color:#fff}
+#special{position:absolute;left:20px;top:96px;width:210px;height:150px;border-radius:22px;background:#2f4a3a;border:8px solid #9a6a3a;color:#fff;text-align:center;font-size:22px;padding-top:6px;box-shadow:0 8px 16px rgba(0,0,0,.3);cursor:pointer}
+#special img{width:76px;height:76px;object-fit:contain;display:block;margin:4px auto 0}
+#special b{color:#ffe36b}
+.fly{position:absolute;z-index:60;pointer-events:none;transition:transform .55s cubic-bezier(.4,-.2,.6,1),opacity .55s}
+.pop{position:absolute;z-index:61;pointer-events:none;font-weight:700;font-size:44px;color:#fff;text-shadow:0 3px 0 #b4550a,0 0 10px rgba(0,0,0,.3);animation:up 1.2s forwards}
+@keyframes up{0%{transform:translateY(10px) scale(.5);opacity:0}20%{transform:none;opacity:1}100%{transform:translateY(-110px);opacity:0}}
+.spark{position:absolute;z-index:62;pointer-events:none;width:22px;height:22px;border-radius:50%}
+#hint{position:absolute;z-index:70;font-size:80px;pointer-events:none;display:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+#hint.on{display:block;animation:tap 1.1s infinite}
+@keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,18px) scale(.9)}}
+#toast{position:absolute;left:0;right:0;top:300px;margin:auto;width:max-content;max-width:1100px;padding:18px 44px;border-radius:40px;background:#fff8ea;box-shadow:0 0 0 6px #f2b13a,0 16px 30px rgba(0,0,0,.35);font-size:52px;font-weight:700;color:#c2560e;z-index:80;display:none;text-align:center}
+#toast.on{display:block;animation:pin .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pin{0%{transform:scale(.3)}}
+/* title */
+#tTitle{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:96px;font-weight:700;color:#fff;text-shadow:0 6px 0 #c2560e,0 10px 0 #7a3e10,0 18px 30px rgba(0,0,0,.4);letter-spacing:1px;line-height:1}
+#tSub{position:absolute;left:0;right:0;top:160px;text-align:center;font-size:38px;color:#fff;font-weight:600;text-shadow:0 3px 0 #7a3e10,0 0 12px rgba(0,0,0,.5)}
+#tMade{position:absolute;left:0;right:0;margin:auto;width:max-content;padding:4px 22px;border-radius:20px;background:rgba(122,62,16,.55);text-align:center;top:212px;font-size:30px;color:#fff;font-weight:700;text-shadow:0 2px 0 #7a3e10,0 0 10px rgba(0,0,0,.6);transform:rotate(-3deg)}
+/* map */
+.loc{position:absolute;top:220px;width:460px;height:470px;border-radius:30px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 8px #fff,0 18px 30px rgba(0,0,0,.35);transition:transform .15s}
+.loc:active{transform:scale(.97)}
+.loc .bg{height:300px;bottom:auto}
+.loc .nm{position:absolute;left:0;right:0;top:300px;bottom:0;background:#fff8ea;text-align:center;font-size:40px;font-weight:700;color:#7a3e10;padding-top:22px}
+.loc .nm small{display:block;font-size:24px;color:#a06a3a;font-weight:600;margin-top:6px}
+.loc.lock .bg{filter:grayscale(1) brightness(.6)}
+.loc.lock:after{content:'🔒';position:absolute;left:0;right:0;top:100px;text-align:center;font-size:90px}
+/* shop/book grid */
+.grid{position:absolute;left:60px;right:60px;top:150px;bottom:40px;overflow-y:auto;display:grid;gap:22px;align-items:start;align-content:start;padding:10px 10px 30px;touch-action:pan-y}
+.card{position:relative;background:#fffaf0;border-radius:24px;box-shadow:0 5px 0 #e2c497,0 8px 14px rgba(0,0,0,.15);text-align:center;padding:10px 8px 14px;cursor:pointer}
+.card img{width:120px;height:120px;object-fit:contain}
+.card .n{font-size:26px;font-weight:700;color:#6b3d17}
+.card .pr{margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-size:26px;font-weight:700;color:#c2560e}
+.card .pr img{width:34px;height:34px}
+.card.own{background:#e5f7da}
+.card.own .pr{color:#3ea52b}
+.card.lock img{filter:brightness(0) opacity(.25)}
+.card .hl{position:absolute;right:10px;top:8px;font-size:30px}
+.stabs{position:absolute;left:60px;top:96px;display:flex;gap:10px}
+.stabs .tab{border-radius:20px;height:54px}
+.hdr{position:absolute;left:0;right:0;top:18px;text-align:center;font-size:58px;font-weight:700;color:#fff;text-shadow:0 4px 0 #7a3e10,0 8px 18px rgba(0,0,0,.4)}
+/* sentence builder */
+.wtile{display:inline-flex;align-items:center;justify-content:center;min-width:90px;height:84px;padding:0 22px;margin:8px;border-radius:20px;background:#fff;box-shadow:0 6px 0 #d8b98c,0 8px 12px rgba(0,0,0,.15);font-size:44px;font-weight:700;color:#4a2a12;cursor:pointer}
+.wtile.used{visibility:hidden}
+.wtile.bad{animation:shake .4s;background:#ffd9d0}
+#sLine{min-height:110px;margin:10px 30px;padding:10px;border-radius:24px;background:#fff3dc;border:4px dashed #e5b878;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:46px;font-weight:700;color:#4a2a12}
+#sLine span{margin:0 8px}
+#sLine .cap{color:#e2508f}
+#sLine .dot{color:#2b86e0}
+/* blender */
+.blend{position:absolute;bottom:60px;width:300px;height:330px;cursor:pointer}
+.blend img{position:absolute;bottom:0;left:0;right:0;margin:auto;height:300px}
+.blend b{position:absolute;left:0;right:0;top:-8px;text-align:center;font-size:62px;color:#fff;text-shadow:0 4px 0 #7a3e10,0 0 12px rgba(0,0,0,.5);z-index:2}
+.word{position:absolute;padding:14px 30px;border-radius:26px;background:#fff;box-shadow:0 6px 0 #d8b98c,0 10px 16px rgba(0,0,0,.2);font-size:46px;font-weight:700;color:#4a2a12;cursor:grab;touch-action:none;transition:left .3s,top .3s,transform .2s}
+.word.sel{box-shadow:0 0 0 6px #ffd34d,0 6px 0 #d8b98c;transform:scale(1.08)}
+/* pancake */
+.ing{position:absolute;width:150px;height:170px;cursor:pointer;text-align:center}
+.ing img{width:130px;height:130px;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}
+.ing span{display:inline-block;font-size:24px;font-weight:700;color:#fff;background:rgba(80,40,10,.75);border-radius:12px;padding:2px 12px}
+.ing.in{opacity:0;pointer-events:none;transition:opacity .4s}
+#bowl{position:absolute;left:600px;top:430px;width:400px;height:260px;cursor:pointer}
+#rot{position:absolute;inset:0;background:#2b1d14;color:#fff;display:none;z-index:999;align-items:center;justify-content:center;flex-direction:column;font-size:28px;text-align:center;padding:30px}
+#load{position:absolute;inset:0;z-index:100;background:#f6e7cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#lbar{width:700px;height:34px;border-radius:17px;background:#e8cfa8;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.15)}
+#lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb02e,#7fd85a);transition:width .2s}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- LOADING -->
+<div id="load"><div class="title" style="font-size:72px">Hamad's Lunchbox Shop</div><div id="lbar"><i></i></div><div id="lmsg" style="font-size:30px;color:#a06a3a">Loading…</div>
+<button class="btn g" id="lgo" style="position:relative;display:none;width:340px;height:110px;font-size:52px">▶ Start</button></div>
+
+<!-- TITLE -->
+<div class="scr" id="sTitle"><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
+ <div id="tTitle">Hamad's Lunchbox Shop</div>
+ <div id="tSub">Unit 7 · Eat Well, Feel Great!</div>
+ <div id="tMade">Made by: Saud AlHoli</div>
+ <button class="btn g" id="bPlay" style="left:80px;top:330px;width:400px;height:120px;font-size:58px">▶ Play</button>
+ <button class="btn b" id="bBook" style="left:80px;top:480px;width:400px;height:96px;font-size:40px">📖 Food Book</button>
+ <button class="btn p" id="bShopT" style="left:80px;top:604px;width:400px;height:96px;font-size:40px">🛒 Shop</button>
+ <button class="btn w" id="bSet" style="left:80px;top:728px;width:190px;height:80px;font-size:30px">⚙ Settings</button>
+ <div class="pill" style="left:290px;top:736px"><img src="assets/sp/coin.webp"><span class="cCoins">0</span></div>
+ <div class="pill" style="left:80px;top:830px;height:54px;font-size:28px"><img src="assets/sp/star.webp"><span class="cStars">0</span></div>
+ <div class="pill" style="left:250px;top:830px;height:54px;font-size:28px;padding-left:20px">Day <span class="cDay" style="margin-left:6px">1</span></div>
+</div>
+
+<!-- MAP -->
+<div class="scr" id="sMap"><div class="bg" style="background:linear-gradient(#ffd58a,#ffb36b)"></div>
+ <div class="hdr">Where will Hamad work today?</div>
+ <div id="locs"></div>
+ <button class="ibtn" id="mapHome" style="left:24px;top:20px">🏠</button>
+ <div class="pill" style="right:30px;top:20px"><img src="assets/sp/coin.webp"><span class="cCoins">0</span></div>
+ <div class="pill" style="left:0;right:0;margin:auto;width:max-content;bottom:60px;font-size:30px;padding-left:24px">Day <span class="cDay" style="margin:0 6px">1</span> · <span id="mapNext"></span></div>
+</div>
+
+<!-- PLAY -->
+<div class="scr" id="sPlay">
+ <div class="bg" id="pBg"></div>
+ <div id="decor"></div>
+ <div id="cust"><img id="custImg"></div>
+ <div id="counter"></div>
+ <div id="hamad"><img id="hamImg"></div>
+ <div id="bubble" class="hide"><span class="say" id="say"></span><div class="chips" id="chips"></div><div id="pat"><i id="patI"></i></div><button class="ibtn" id="rep">🔊</button></div>
+ <div id="answers"></div>
+ <div id="tabs"></div>
+ <div id="tray"><div class="arr" id="arL" style="left:6px">‹</div><div id="items"></div><div class="arr" id="arR" style="right:6px">›</div></div>
+ <div id="box"><img id="boxImg" src="assets/sp/lunchbox_open.webp"><div id="slots"></div></div>
+ <div id="bell"><img src="assets/sp/bell.webp"></div>
+ <div id="hud">
+  <div class="pill" style="left:20px;top:18px"><img src="assets/sp/coin.webp"><span class="cCoins">0</span></div>
+  <div class="pill" style="left:200px;top:18px"><img src="assets/sp/star.webp"><span id="dayStars">0</span></div>
+  <div id="dots"></div>
+  <div id="special"><b>Today's Special</b><img id="spImg"><span id="spName"></span></div>
+  <button class="ibtn" id="pHome" style="right:20px;top:16px">⏸</button>
+ </div>
+</div>
+
+<!-- SHOP -->
+<div class="scr" id="sShop"><div class="bg" style="background:linear-gradient(#ffcf8f,#f7a85f)"></div>
+ <div class="hdr">Hamad's Shop</div>
+ <div class="stabs" id="shTabs"></div>
+ <div class="grid" id="shGrid" style="grid-template-columns:repeat(5,1fr);top:170px"></div>
+ <button class="ibtn" id="shBack" style="left:24px;top:20px">⬅</button>
+ <div class="pill" style="right:30px;top:20px"><img src="assets/sp/coin.webp"><span class="cCoins">0</span></div>
+</div>
+
+<!-- BOOK -->
+<div class="scr" id="sBook"><div class="bg" style="background:linear-gradient(#bfe6ff,#8fcdf5)"></div>
+ <div class="hdr">My Food Book</div>
+ <div class="pill" style="right:30px;top:20px;font-size:30px;padding-left:22px"><span id="bkCount">0/45</span></div>
+ <div class="stabs" id="bkTabs"></div>
+ <div class="grid" id="bkGrid" style="grid-template-columns:repeat(7,1fr);top:170px"></div>
+ <button class="ibtn" id="bkBack" style="left:24px;top:20px">⬅</button>
+</div>
+
+<!-- BLENDER -->
+<div class="scr" id="sBlend"><div class="bg" style="background-image:url(assets/img/bg_kitchen.jpg)"></div>
+ <div class="hdr" style="font-size:52px">Sound Blender! <span style="font-size:34px">Put each word in its blender.</span></div>
+ <div id="blends"></div><div id="words"></div>
+ <div class="pill" style="right:30px;top:96px"><img src="assets/sp/coin.webp"><span class="cCoins">0</span></div>
+</div>
+
+<!-- PANCAKE -->
+<div class="scr" id="sPan"><div class="bg" style="background-image:url(assets/img/bg_kitchen.jpg)"></div>
+ <div class="hdr" id="pkHdr">Pancake time!</div>
+ <div id="pkArea"></div>
+</div>
+
+<!-- generic modal -->
+<div class="modal" id="modal"><div class="panel" id="mBox" style="position:relative;width:1100px;padding:34px 40px 40px;text-align:center"></div></div>
+<div id="toast"></div>
+<div id="hint">👆</div>
+<div id="credit">Made by: Saud AlHoli</div>
+<div id="rot"><div style="font-size:90px">📱↻</div><p>Turn your device sideways to play.</p><button class="btn g" style="position:relative;width:260px;height:80px;font-size:32px" onclick="document.getElementById('rot').style.display='none';rotSkip=1">OK</button></div>
+</div></div>
+
+<script>
+'use strict';
+/* ================= DATA ================= */
+const FOODS=[['apple','an apple','apple',1,'fruit'],['banana','a banana','banana',1,'fruit'],['orange','an orange','orange',1,'fruit'],['watermelon','watermelon','watermelon',1,'fruit triangle'],['strawberries','strawberries','strawberries',1,'fruit'],['dates','dates','dates',1,'fruit'],['carrot','a carrot','carrot',1,'veg'],['cucumber','a cucumber','cucumber',1,'veg'],['tomato','a tomato','tomato',1,'veg'],['broccoli','broccoli','broccoli',1,'veg'],['lettuce','lettuce','lettuce',1,'veg'],['corn','corn','corn',1,'veg'],['egg','an egg','egg',1,'protein'],['cheese','cheese','cheese',1,'dairy ch triangle'],['chicken','chicken','chicken',1,'protein ch'],['rice','rice','rice',1,'grain'],['sandwich','an egg sandwich','egg sandwich',1,'grain ch triangle'],['bread','bread','bread',1,'grain bakery'],['water','water','water',1,'drink'],['milk','milk','milk',1,'drink dairy'],['juice','orange juice','orange juice',1,'drink'],['yoghurt','yoghurt','yoghurt',1,'dairy'],['pancakes','pancakes','pancakes',1,'bakery'],['honey','honey','honey',1,'sweet ingredient'],['flour','flour','flour',1,'ingredient bakery'],['biscuits','biscuits','biscuits',0,'sweet bakery'],['noodles','noodles','noodles',1,'grain oo'],['chocolate','chocolate','chocolate',0,'sweet ch'],['chips','chips','chips',0,'salty ch'],['donut','a donut','donut',0,'sweet'],['cake','cake','cake',0,'sweet triangle'],['lollipop','a lollipop','lollipop',0,'sweet'],['soda','soda','soda',0,'drink sweet'],['burger','a burger','burger',0,'fast'],['fries','fries','fries',0,'fast'],['icecream','ice cream','ice cream',0,'sweet'],['pear','a pear','pear',1,'fruit'],['kiwi','a kiwi','kiwi',1,'fruit'],['mango','a mango','mango',1,'fruit'],['peach','a peach','peach',1,'fruit ch'],['pizza','pizza','pizza',0,'fast triangle'],['cupcake','a cupcake','cupcake',0,'sweet'],['cookies','cookies','cookies',0,'sweet oo'],['smoothie','a smoothie','smoothie',1,'drink oo'],['soup','soup','soup',1,'veg']];
+const F={};FOODS.forEach(([id,ph,nm,h,tg])=>F[id]={id,ph,nm,h:!!h,tags:tg.split(' ')});
+const PLUR={apple:'apples',banana:'bananas',orange:'oranges',carrot:'carrots',cucumber:'cucumbers',tomato:'tomatoes',egg:'eggs',sandwich:'egg sandwiches',donut:'donuts',lollipop:'lollipops',burger:'burgers',pear:'pears',kiwi:'kiwis',mango:'mangoes',peach:'peaches',cupcake:'cupcakes',smoothie:'smoothies'};
+const pl=id=>PLUR[id]||F[id].nm;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const DRINKS=['water','milk','juice','smoothie','soda'];
+const CATS=[{k:'fruit',n:'Fruit',ic:'apple',f:x=>x.tags.includes('fruit')},{k:'veg',n:'Vegetables',ic:'carrot',f:x=>x.tags.includes('veg')},{k:'lunch',n:'Lunch',ic:'sandwich',f:x=>x.h&&!x.tags.includes('fruit')&&!x.tags.includes('veg')&&!x.tags.includes('drink')},{k:'drink',n:'Drinks',ic:'water',f:x=>x.tags.includes('drink')&&x.id!=='soda'},{k:'treat',n:'Treats',ic:'donut',f:x=>!x.h}];
+const CUST={noura:{kind:'kid',name:'Noura'},yousef:{kind:'kid',name:'Yousef'},reem:{kind:'adult',name:'Reem'},mariam:{kind:'she',name:'Mariam'},khaled:{kind:'he',name:'Khaled'},hessa:{kind:'she',name:'Hessa'},saleh:{kind:'he',name:'Saleh'},ali:{kind:'adult',name:'Mr Ali'},bader:{kind:'adult',name:'Bader the Baker'}};
+const HAVE_Q=['noura','yousef','reem','ali','bader'];
+const WILL={noura:["I will go to school today.","I will play in the park."],yousef:["I will play football today!","I will ride my bike."],reem:["I will go swimming today.","I will study for my test."],mariam:["I will walk to the market.","I will cook dinner tonight."],khaled:["I will go running today!","I will play football with my son."],hessa:["I will visit my family.","I will work in my garden."],saleh:["I will walk in the park.","I will go to the mosque."],ali:["I will teach all day.","I will take my class on a trip."],bader:["I will bake bread all day.","I will work at the flour mill."]};
+const LOCS={shop:{n:"Hamad's Shop",bg:'shop',cy:730,cust:['noura','yousef','reem','mariam','khaled','hessa','saleh','ali','bader'],unlock:0,say:null},
+ cafe:{n:'School Cafeteria',bg:'bg_cafe',cy:540,cust:['noura','yousef','reem','ali','noura','yousef'],unlock:3,say:'n.cafeteria'},
+ mill:{n:'Kuwait Flour Mills',bg:'bg_mill',cy:728,cust:['bader','khaled','saleh','hessa','mariam','ali','bader'],unlock:6,say:'n.mill'}};
+const BASE_FOODS=['apple','banana','orange','carrot','cucumber','tomato','egg','cheese','sandwich','water','milk','chips','chocolate','soda','donut'];
+const ITEMS=[ // shop items
+ {id:'p_fruit',cat:'food',n:'Fruit basket',ic:'strawberries',price:60,gives:['strawberries','watermelon','dates','pear']},
+ {id:'p_veg',cat:'food',n:'Garden box',ic:'broccoli',price:70,gives:['broccoli','lettuce','corn','soup']},
+ {id:'p_lunch',cat:'food',n:'Lunch pack',ic:'chicken',price:90,gives:['chicken','rice','noodles','yoghurt','bread']},
+ {id:'p_exotic',cat:'food',n:'Sunny fruits',ic:'mango',price:110,gives:['kiwi','mango','peach']},
+ {id:'juicer',cat:'kit',n:'Juicer',ic:'juicer',price:80,gives:['juice']},
+ {id:'blender',cat:'kit',n:'Blender',ic:'blender',price:110,gives:['smoothie']},
+ {id:'oven',cat:'kit',n:'Oven',ic:'oven',price:150,gives:['pancakes'],note:'Pancake game!'},
+ {id:'d_plant',cat:'decor',n:'Big plant',ic:'d_plant',price:30,pos:[1385,470,170]},
+ {id:'d_flowers',cat:'decor',n:'Flowers',ic:'d_flowers',price:35,pos:[250,600,110]},
+ {id:'d_basket',cat:'decor',n:'Fruit basket',ic:'d_basket',price:40,pos:[1060,620,120]},
+ {id:'d_clock',cat:'decor',n:'Clock',ic:'d_clock',price:45,pos:[700,40,110]},
+ {id:'d_poster',cat:'decor',n:'Food poster',ic:'d_poster',price:50,pos:[1110,110,200]},
+ {id:'d_crates',cat:'decor',n:'Crates',ic:'d_crates',price:45,pos:[60,500,150]},
+ {id:'d_towers',cat:'decor',n:'Kuwait Towers',ic:'d_towers',price:60,pos:[470,250,120]},
+ {id:'d_awning',cat:'decor',n:'Awning',ic:'d_awning',price:55,pos:[440,0,720]},
+ {id:'o_chef',cat:'hamad',n:'Chef Hamad',ic:'hamadchef_happy',price:120,outfit:'hamadchef'},
+ {id:'o_cap',cat:'hamad',n:'Shop Hamad',ic:'hamadcap_happy',price:100,outfit:'hamadcap'},
+];
+const WORDS={ch:[['chair','w.chair'],['children','w.children'],['chew','w.chew'],['choose','w.choose'],['cheese','w.cheese'],['chicken','w.chicken'],['lunch','w.church']],
+ oo:[['balloon','w.balloon'],['spoon','w.spoon'],['school','w.school'],['food','w.food'],['moon','w.moon'],['boot','w.boot'],['room','w.room']],
+ th:[['three','w.three'],['think','w.think'],['thank you','w.thank'],['teeth','w.teeth'],['bath','w.bath'],['mouth','w.mouth']]};
+const VOK=new Set(["noura.greet.0","noura.greet.1","noura.box","noura.want.apple","noura.and.apple","noura.want.banana","noura.and.banana","noura.want.orange","noura.and.orange","noura.want.watermelon","noura.and.watermelon","noura.want.strawberries","noura.and.strawberries","noura.want.dates","noura.and.dates","noura.want.carrot","noura.and.carrot","noura.want.cucumber","noura.and.cucumber","noura.want.tomato","noura.and.tomato","noura.want.broccoli","noura.and.broccoli","noura.want.lettuce","noura.and.lettuce","noura.want.corn","noura.and.corn","noura.want.egg","noura.and.egg","noura.want.cheese","noura.and.cheese","noura.want.chicken","noura.and.chicken","noura.want.rice","noura.and.rice","noura.want.sandwich","noura.and.sandwich","noura.want.bread","noura.and.bread","noura.want.water","noura.and.water","noura.want.milk","noura.and.milk","noura.want.juice","noura.and.juice","noura.want.yoghurt","noura.and.yoghurt","noura.want.pancakes","noura.and.pancakes","noura.want.biscuits","noura.and.biscuits","noura.want.noodles","noura.and.noodles","noura.want.chocolate","noura.and.chocolate","noura.want.chips","noura.and.chips","noura.want.donut","noura.and.donut","noura.want.cake","noura.and.cake","noura.want.lollipop","noura.and.lollipop","noura.want.soda","noura.and.soda","noura.want.burger","noura.and.burger","noura.want.fries","noura.and.fries","noura.want.icecream","noura.and.icecream","noura.want.pear","noura.and.pear","noura.want.kiwi","noura.and.kiwi","noura.want.mango","noura.and.mango","noura.want.peach","noura.and.peach","noura.want.pizza","noura.and.pizza","noura.want.cupcake","noura.and.cupcake","noura.want.cookies","noura.and.cookies","noura.want.smoothie","noura.and.smoothie","noura.want.soup","noura.and.soup","noura.have.apple","noura.have.banana","noura.have.orange","noura.have.watermelon","noura.have.strawberries","noura.have.dates","noura.have.carrot","noura.have.cucumber","noura.have.tomato","noura.have.broccoli","noura.have.lettuce","noura.have.corn","noura.have.egg","noura.have.cheese","noura.have.chicken","noura.have.rice","noura.have.sandwich","noura.have.bread","noura.have.water","noura.have.milk","noura.have.juice","noura.have.yoghurt","noura.have.pancakes","noura.have.biscuits","noura.have.noodles","noura.have.chocolate","noura.have.chips","noura.have.donut","noura.have.cake","noura.have.lollipop","noura.have.soda","noura.have.burger","noura.have.fries","noura.have.icecream","noura.have.pear","noura.have.kiwi","noura.have.mango","noura.have.peach","noura.have.pizza","noura.have.cupcake","noura.have.cookies","noura.have.smoothie","noura.have.soup","noura.will.0","noura.will.1","noura.thirsty","noura.ch","noura.oo","noura.happy.0","noura.happy.1","noura.happy.2","noura.wow","noura.unhealthy.0","noura.unhealthy.1","noura.wrong.0","noura.wrong.1","noura.wait.0","noura.wait.1","noura.yes","noura.no","noura.bye","noura.hungry","noura.shared","yousef.greet.0","yousef.greet.1","yousef.box","yousef.want.apple","yousef.and.apple","yousef.want.banana","yousef.and.banana","yousef.want.orange","yousef.and.orange","yousef.want.watermelon","yousef.and.watermelon","yousef.want.strawberries","yousef.and.strawberries","yousef.want.dates","yousef.and.dates","yousef.want.carrot","yousef.and.carrot","yousef.want.cucumber","yousef.and.cucumber","yousef.want.tomato","yousef.and.tomato","yousef.want.broccoli","yousef.and.broccoli","yousef.want.lettuce","yousef.and.lettuce","yousef.want.corn","yousef.and.corn","yousef.want.egg","yousef.and.egg","yousef.want.cheese","yousef.and.cheese","yousef.want.chicken","yousef.and.chicken","yousef.want.rice","yousef.and.rice","yousef.want.sandwich","yousef.and.sandwich","yousef.want.bread","yousef.and.bread","yousef.want.water","yousef.and.water","yousef.want.milk","yousef.and.milk","yousef.want.juice","yousef.and.juice","yousef.want.yoghurt","yousef.and.yoghurt","yousef.want.pancakes","yousef.and.pancakes","yousef.want.biscuits","yousef.and.biscuits","yousef.want.noodles","yousef.and.noodles","yousef.want.chocolate","yousef.and.chocolate","yousef.want.chips","yousef.and.chips","yousef.want.donut","yousef.and.donut","yousef.want.cake","yousef.and.cake","yousef.want.lollipop","yousef.and.lollipop","yousef.want.soda","yousef.and.soda","yousef.want.burger","yousef.and.burger","yousef.want.fries","yousef.and.fries","yousef.want.icecream","yousef.and.icecream","yousef.want.pear","yousef.and.pear","yousef.want.kiwi","yousef.and.kiwi","yousef.want.mango","yousef.and.mango","yousef.want.peach","yousef.and.peach","yousef.want.pizza","yousef.and.pizza","yousef.want.cupcake","yousef.and.cupcake","yousef.want.cookies","yousef.and.cookies","yousef.want.smoothie","yousef.and.smoothie","yousef.want.soup","yousef.and.soup","yousef.have.apple","yousef.have.banana","yousef.have.orange","yousef.have.watermelon","yousef.have.strawberries","yousef.have.dates","yousef.have.carrot","yousef.have.cucumber","yousef.have.tomato","yousef.have.broccoli","yousef.have.lettuce","yousef.have.corn","yousef.have.egg","yousef.have.cheese","yousef.have.chicken","yousef.have.rice","yousef.have.sandwich","yousef.have.bread","yousef.have.water","yousef.have.milk","yousef.have.juice","yousef.have.yoghurt","yousef.have.pancakes","yousef.have.biscuits","yousef.have.noodles","yousef.have.chocolate","yousef.have.chips","yousef.have.donut","yousef.have.cake","yousef.have.lollipop","yousef.have.soda","yousef.have.burger","yousef.have.fries","yousef.have.icecream","yousef.have.pear","yousef.have.kiwi","yousef.have.mango","yousef.have.peach","yousef.have.pizza","yousef.have.cupcake","yousef.have.cookies","yousef.have.smoothie","yousef.have.soup","yousef.will.0","yousef.will.1","yousef.thirsty","yousef.ch","yousef.oo","yousef.happy.0","yousef.happy.1","yousef.happy.2","yousef.wow","yousef.unhealthy.0","yousef.unhealthy.1","yousef.wrong.0","yousef.wrong.1","yousef.wait.0","yousef.wait.1","yousef.yes","yousef.no","yousef.bye","yousef.hungry","yousef.shared","reem.greet.0","reem.greet.1","reem.box","reem.want.apple","reem.and.apple","reem.want.banana","reem.and.banana","reem.want.orange","reem.and.orange","reem.want.watermelon","reem.and.watermelon","reem.want.strawberries","reem.and.strawberries","reem.want.dates","reem.and.dates","reem.want.carrot","reem.and.carrot","reem.want.cucumber","reem.and.cucumber","reem.want.tomato","reem.and.tomato","reem.want.broccoli","reem.and.broccoli","reem.want.lettuce","reem.and.lettuce","reem.want.corn","reem.and.corn","reem.want.egg","reem.and.egg","reem.want.cheese","reem.and.cheese","reem.want.chicken","reem.and.chicken","reem.want.rice","reem.and.rice","reem.want.sandwich","reem.and.sandwich","reem.want.bread","reem.and.bread","reem.want.water","reem.and.water","reem.want.milk","reem.and.milk","reem.want.juice","reem.and.juice","reem.want.yoghurt","reem.and.yoghurt","reem.want.pancakes","reem.and.pancakes","reem.want.biscuits","reem.and.biscuits","reem.want.noodles","reem.and.noodles","reem.want.chocolate","reem.and.chocolate","reem.want.chips","reem.and.chips","reem.want.donut","reem.and.donut","reem.want.cake","reem.and.cake","reem.want.lollipop","reem.and.lollipop","reem.want.soda","reem.and.soda","reem.want.burger","reem.and.burger","reem.want.fries","reem.and.fries","reem.want.icecream","reem.and.icecream","reem.want.pear","reem.and.pear","reem.want.kiwi","reem.and.kiwi","reem.want.mango","reem.and.mango","reem.want.peach","reem.and.peach","reem.want.pizza","reem.and.pizza","reem.want.cupcake","reem.and.cupcake","reem.want.cookies","reem.and.cookies","reem.want.smoothie","reem.and.smoothie","reem.want.soup","reem.and.soup","reem.have.apple","reem.have.banana","reem.have.orange","reem.have.watermelon","reem.have.strawberries","reem.have.dates","reem.have.carrot","reem.have.cucumber","reem.have.tomato","reem.have.broccoli","reem.have.lettuce","reem.have.corn","reem.have.egg","reem.have.cheese","reem.have.chicken","reem.have.rice","reem.have.sandwich","reem.have.bread","reem.have.water","reem.have.milk","reem.have.juice","reem.have.yoghurt","reem.have.pancakes","reem.have.biscuits","reem.have.noodles","reem.have.chocolate","reem.have.chips","reem.have.donut","reem.have.cake","reem.have.lollipop","reem.have.soda","reem.have.burger","reem.have.fries","reem.have.icecream","reem.have.pear","reem.have.kiwi","reem.have.mango","reem.have.peach","reem.have.pizza","reem.have.cupcake","reem.have.cookies","reem.have.smoothie","reem.have.soup","reem.will.0","reem.will.1","reem.thirsty","reem.ch","reem.oo","reem.happy.0","reem.happy.1","reem.happy.2","reem.wow","reem.unhealthy.0","reem.unhealthy.1","reem.wrong.0","reem.wrong.1","reem.wait.0","reem.wait.1","reem.yes","reem.no","reem.bye","mariam.greet.0","mariam.greet.1","mariam.box","mariam.want.apple","mariam.and.apple","mariam.want.banana","mariam.and.banana","mariam.want.orange","mariam.and.orange","mariam.want.watermelon","mariam.and.watermelon","mariam.want.strawberries","mariam.and.strawberries","mariam.want.dates","mariam.and.dates","mariam.want.carrot","mariam.and.carrot","mariam.want.cucumber","mariam.and.cucumber","mariam.want.tomato","mariam.and.tomato","mariam.want.broccoli","mariam.and.broccoli","mariam.want.lettuce","mariam.and.lettuce","mariam.want.corn","mariam.and.corn","mariam.want.egg","mariam.and.egg","mariam.want.cheese","mariam.and.cheese","mariam.want.chicken","mariam.and.chicken","mariam.want.rice","mariam.and.rice","mariam.want.sandwich","mariam.and.sandwich","mariam.want.bread","mariam.and.bread","mariam.want.water","mariam.and.water","mariam.want.milk","mariam.and.milk","mariam.want.juice","mariam.and.juice","mariam.want.yoghurt","mariam.and.yoghurt","mariam.want.pancakes","mariam.and.pancakes","mariam.want.biscuits","mariam.and.biscuits","mariam.want.noodles","mariam.and.noodles","mariam.want.chocolate","mariam.and.chocolate","mariam.want.chips","mariam.and.chips","mariam.want.donut","mariam.and.donut","mariam.want.cake","mariam.and.cake","mariam.want.lollipop","mariam.and.lollipop","mariam.want.soda","mariam.and.soda","mariam.want.burger","mariam.and.burger","mariam.want.fries","mariam.and.fries","mariam.want.icecream","mariam.and.icecream","mariam.want.pear","mariam.and.pear","mariam.want.kiwi","mariam.and.kiwi","mariam.want.mango","mariam.and.mango","mariam.want.peach","mariam.and.peach","mariam.want.pizza","mariam.and.pizza","mariam.want.cupcake","mariam.and.cupcake","mariam.want.cookies","mariam.and.cookies","mariam.want.smoothie","mariam.and.smoothie","mariam.want.soup","mariam.and.soup","mariam.does.apple","mariam.does.banana","mariam.does.orange","mariam.does.watermelon","mariam.does.strawberries","mariam.does.dates","mariam.does.carrot","mariam.does.cucumber","mariam.does.tomato","mariam.does.broccoli","mariam.does.lettuce","mariam.does.corn","mariam.does.egg","mariam.does.cheese","mariam.does.chicken","mariam.does.rice","mariam.does.sandwich","mariam.does.bread","mariam.does.water","mariam.does.milk","mariam.does.juice","mariam.does.yoghurt","mariam.does.pancakes","mariam.does.biscuits","mariam.does.noodles","mariam.does.chocolate","mariam.does.chips","mariam.does.donut","mariam.does.cake","mariam.does.lollipop","mariam.does.soda","mariam.does.burger","mariam.does.fries","mariam.does.icecream","mariam.does.pear","mariam.does.kiwi","mariam.does.mango","mariam.does.peach","mariam.does.pizza","mariam.does.cupcake","mariam.does.cookies","mariam.does.smoothie","mariam.does.soup","mariam.will.0","mariam.will.1","mariam.thirsty","mariam.ch","mariam.oo","mariam.happy.0","mariam.happy.1","mariam.happy.2","mariam.wow","mariam.unhealthy.0","mariam.unhealthy.1","mariam.wrong.0","mariam.wrong.1","mariam.wait.0","mariam.wait.1","mariam.yes","mariam.no","mariam.bye","khaled.greet.0","khaled.greet.1","khaled.box","khaled.want.apple","khaled.and.apple","khaled.want.banana","khaled.and.banana","khaled.want.orange","khaled.and.orange","khaled.want.watermelon","khaled.and.watermelon","khaled.want.strawberries","khaled.and.strawberries","khaled.want.dates","khaled.and.dates","khaled.want.carrot","khaled.and.carrot","khaled.want.cucumber","khaled.and.cucumber","khaled.want.tomato","khaled.and.tomato","khaled.want.broccoli","khaled.and.broccoli","khaled.want.lettuce","khaled.and.lettuce","khaled.want.corn","khaled.and.corn","khaled.want.egg","khaled.and.egg","khaled.want.cheese","khaled.and.cheese","khaled.want.chicken","khaled.and.chicken","khaled.want.rice","khaled.and.rice","khaled.want.sandwich","khaled.and.sandwich","khaled.want.bread","khaled.and.bread","khaled.want.water","khaled.and.water","khaled.want.milk","khaled.and.milk","khaled.want.juice","khaled.and.juice","khaled.want.yoghurt","khaled.and.yoghurt","khaled.want.pancakes","khaled.and.pancakes","khaled.want.biscuits","khaled.and.biscuits","khaled.want.noodles","khaled.and.noodles","khaled.want.chocolate","khaled.and.chocolate","khaled.want.chips","khaled.and.chips","khaled.want.donut","khaled.and.donut","khaled.want.cake","khaled.and.cake","khaled.want.lollipop","khaled.and.lollipop","khaled.want.soda","khaled.and.soda","khaled.want.burger","khaled.and.burger","khaled.want.fries","khaled.and.fries","khaled.want.icecream","khaled.and.icecream","khaled.want.pear","khaled.and.pear","khaled.want.kiwi","khaled.and.kiwi","khaled.want.mango","khaled.and.mango","khaled.want.peach","khaled.and.peach","khaled.want.pizza","khaled.and.pizza","khaled.want.cupcake","khaled.and.cupcake","khaled.want.cookies","khaled.and.cookies","khaled.want.smoothie","khaled.and.smoothie","khaled.want.soup","khaled.and.soup","khaled.does.apple","khaled.does.banana","khaled.does.orange","khaled.does.watermelon","khaled.does.strawberries","khaled.does.dates","khaled.does.carrot","khaled.does.cucumber","khaled.does.tomato","khaled.does.broccoli","khaled.does.lettuce","khaled.does.corn","khaled.does.egg","khaled.does.cheese","khaled.does.chicken","khaled.does.rice","khaled.does.sandwich","khaled.does.bread","khaled.does.water","khaled.does.milk","khaled.does.juice","khaled.does.yoghurt","khaled.does.pancakes","khaled.does.biscuits","khaled.does.noodles","khaled.does.chocolate","khaled.does.chips","khaled.does.donut","khaled.does.cake","khaled.does.lollipop","khaled.does.soda","khaled.does.burger","khaled.does.fries","khaled.does.icecream","khaled.does.pear","khaled.does.kiwi","khaled.does.mango","khaled.does.peach","khaled.does.pizza","khaled.does.cupcake","khaled.does.cookies","khaled.does.smoothie","khaled.does.soup","khaled.will.0","khaled.will.1","khaled.thirsty","khaled.ch","khaled.oo","khaled.happy.0","khaled.happy.1","khaled.happy.2","khaled.wow","khaled.unhealthy.0","khaled.unhealthy.1","khaled.wrong.0","khaled.wrong.1","khaled.wait.0","khaled.wait.1","khaled.yes","khaled.no","khaled.bye","hessa.greet.0","hessa.greet.1","hessa.box","hessa.want.apple","hessa.and.apple","hessa.want.banana","hessa.and.banana","hessa.want.orange","hessa.and.orange","hessa.want.watermelon","hessa.and.watermelon","hessa.want.strawberries","hessa.and.strawberries","hessa.want.dates","hessa.and.dates","hessa.want.carrot","hessa.and.carrot","hessa.want.cucumber","hessa.and.cucumber","hessa.want.tomato","hessa.and.tomato","hessa.want.broccoli","hessa.and.broccoli","hessa.want.lettuce","hessa.and.lettuce","hessa.want.corn","hessa.and.corn","hessa.want.egg","hessa.and.egg","hessa.want.cheese","hessa.and.cheese","hessa.want.chicken","hessa.and.chicken","hessa.want.rice","hessa.and.rice","hessa.want.sandwich","hessa.and.sandwich","hessa.want.bread","hessa.and.bread","hessa.want.water","hessa.and.water","hessa.want.milk","hessa.and.milk","hessa.want.juice","hessa.and.juice","hessa.want.yoghurt","hessa.and.yoghurt","hessa.want.pancakes","hessa.and.pancakes","hessa.want.biscuits","hessa.and.biscuits","hessa.want.noodles","hessa.and.noodles","hessa.want.chocolate","hessa.and.chocolate","hessa.want.chips","hessa.and.chips","hessa.want.donut","hessa.and.donut","hessa.want.cake","hessa.and.cake","hessa.want.lollipop","hessa.and.lollipop","hessa.want.soda","hessa.and.soda","hessa.want.burger","hessa.and.burger","hessa.want.fries","hessa.and.fries","hessa.want.icecream","hessa.and.icecream","hessa.want.pear","hessa.and.pear","hessa.want.kiwi","hessa.and.kiwi","hessa.want.mango","hessa.and.mango","hessa.want.peach","hessa.and.peach","hessa.want.pizza","hessa.and.pizza","hessa.want.cupcake","hessa.and.cupcake","hessa.want.cookies","hessa.and.cookies","hessa.want.smoothie","hessa.and.smoothie","hessa.want.soup","hessa.and.soup","hessa.does.apple","hessa.does.banana","hessa.does.orange","hessa.does.watermelon","hessa.does.strawberries","hessa.does.dates","hessa.does.carrot","hessa.does.cucumber","hessa.does.tomato","hessa.does.broccoli","hessa.does.lettuce","hessa.does.corn","hessa.does.egg","hessa.does.cheese","hessa.does.chicken","hessa.does.rice","hessa.does.sandwich","hessa.does.bread","hessa.does.water","hessa.does.milk","hessa.does.juice","hessa.does.yoghurt","hessa.does.pancakes","hessa.does.biscuits","hessa.does.noodles","hessa.does.chocolate","hessa.does.chips","hessa.does.donut","hessa.does.cake","hessa.does.lollipop","hessa.does.soda","hessa.does.burger","hessa.does.fries","hessa.does.icecream","hessa.does.pear","hessa.does.kiwi","hessa.does.mango","hessa.does.peach","hessa.does.pizza","hessa.does.cupcake","hessa.does.cookies","hessa.does.smoothie","hessa.does.soup","hessa.will.0","hessa.will.1","hessa.thirsty","hessa.ch","hessa.oo","hessa.happy.0","hessa.happy.1","hessa.happy.2","hessa.wow","hessa.unhealthy.0","hessa.unhealthy.1","hessa.wrong.0","hessa.wrong.1","hessa.wait.0","hessa.wait.1","hessa.yes","hessa.no","hessa.bye","saleh.greet.0","saleh.greet.1","saleh.box","saleh.want.apple","saleh.and.apple","saleh.want.banana","saleh.and.banana","saleh.want.orange","saleh.and.orange","saleh.want.watermelon","saleh.and.watermelon","saleh.want.strawberries","saleh.and.strawberries","saleh.want.dates","saleh.and.dates","saleh.want.carrot","saleh.and.carrot","saleh.want.cucumber","saleh.and.cucumber","saleh.want.tomato","saleh.and.tomato","saleh.want.broccoli","saleh.and.broccoli","saleh.want.lettuce","saleh.and.lettuce","saleh.want.corn","saleh.and.corn","saleh.want.egg","saleh.and.egg","saleh.want.cheese","saleh.and.cheese","saleh.want.chicken","saleh.and.chicken","saleh.want.rice","saleh.and.rice","saleh.want.sandwich","saleh.and.sandwich","saleh.want.bread","saleh.and.bread","saleh.want.water","saleh.and.water","saleh.want.milk","saleh.and.milk","saleh.want.juice","saleh.and.juice","saleh.want.yoghurt","saleh.and.yoghurt","saleh.want.pancakes","saleh.and.pancakes","saleh.want.biscuits","saleh.and.biscuits","saleh.want.noodles","saleh.and.noodles","saleh.want.chocolate","saleh.and.chocolate","saleh.want.chips","saleh.and.chips","saleh.want.donut","saleh.and.donut","saleh.want.cake","saleh.and.cake","saleh.want.lollipop","saleh.and.lollipop","saleh.want.soda","saleh.and.soda","saleh.want.burger","saleh.and.burger","saleh.want.fries","saleh.and.fries","saleh.want.icecream","saleh.and.icecream","saleh.want.pear","saleh.and.pear","saleh.want.kiwi","saleh.and.kiwi","saleh.want.mango","saleh.and.mango","saleh.want.peach","saleh.and.peach","saleh.want.pizza","saleh.and.pizza","saleh.want.cupcake","saleh.and.cupcake","saleh.want.cookies","saleh.and.cookies","saleh.want.smoothie","saleh.and.smoothie","saleh.want.soup","saleh.and.soup","saleh.does.apple","saleh.does.banana","saleh.does.orange","saleh.does.watermelon","saleh.does.strawberries","saleh.does.dates","saleh.does.carrot","saleh.does.cucumber","saleh.does.tomato","saleh.does.broccoli","saleh.does.lettuce","saleh.does.corn","saleh.does.egg","saleh.does.cheese","saleh.does.chicken","saleh.does.rice","saleh.does.sandwich","saleh.does.bread","saleh.does.water","saleh.does.milk","saleh.does.juice","saleh.does.yoghurt","saleh.does.pancakes","saleh.does.biscuits","saleh.does.noodles","saleh.does.chocolate","saleh.does.chips","saleh.does.donut","saleh.does.cake","saleh.does.lollipop","saleh.does.soda","saleh.does.burger","saleh.does.fries","saleh.does.icecream","saleh.does.pear","saleh.does.kiwi","saleh.does.mango","saleh.does.peach","saleh.does.pizza","saleh.does.cupcake","saleh.does.cookies","saleh.does.smoothie","saleh.does.soup","saleh.will.0","saleh.will.1","saleh.thirsty","saleh.ch","saleh.oo","saleh.happy.0","saleh.happy.1","saleh.happy.2","saleh.wow","saleh.unhealthy.0","saleh.unhealthy.1","saleh.wrong.0","saleh.wrong.1","saleh.wait.0","saleh.wait.1","saleh.yes","saleh.no","saleh.bye","ali.greet.0","ali.greet.1","ali.box","ali.want.apple","ali.and.apple","ali.want.banana","ali.and.banana","ali.want.orange","ali.and.orange","ali.want.watermelon","ali.and.watermelon","ali.want.strawberries","ali.and.strawberries","ali.want.dates","ali.and.dates","ali.want.carrot","ali.and.carrot","ali.want.cucumber","ali.and.cucumber","ali.want.tomato","ali.and.tomato","ali.want.broccoli","ali.and.broccoli","ali.want.lettuce","ali.and.lettuce","ali.want.corn","ali.and.corn","ali.want.egg","ali.and.egg","ali.want.cheese","ali.and.cheese","ali.want.chicken","ali.and.chicken","ali.want.rice","ali.and.rice","ali.want.sandwich","ali.and.sandwich","ali.want.bread","ali.and.bread","ali.want.water","ali.and.water","ali.want.milk","ali.and.milk","ali.want.juice","ali.and.juice","ali.want.yoghurt","ali.and.yoghurt","ali.want.pancakes","ali.and.pancakes","ali.want.biscuits","ali.and.biscuits","ali.want.noodles","ali.and.noodles","ali.want.chocolate","ali.and.chocolate","ali.want.chips","ali.and.chips","ali.want.donut","ali.and.donut","ali.want.cake","ali.and.cake","ali.want.lollipop","ali.and.lollipop","ali.want.soda","ali.and.soda","ali.want.burger","ali.and.burger","ali.want.fries","ali.and.fries","ali.want.icecream","ali.and.icecream","ali.want.pear","ali.and.pear","ali.want.kiwi","ali.and.kiwi","ali.want.mango","ali.and.mango","ali.want.peach","ali.and.peach","ali.want.pizza","ali.and.pizza","ali.want.cupcake","ali.and.cupcake","ali.want.cookies","ali.and.cookies","ali.want.smoothie","ali.and.smoothie","ali.want.soup","ali.and.soup","ali.have.apple","ali.have.banana","ali.have.orange","ali.have.watermelon","ali.have.strawberries","ali.have.dates","ali.have.carrot","ali.have.cucumber","ali.have.tomato","ali.have.broccoli","ali.have.lettuce","ali.have.corn","ali.have.egg","ali.have.cheese","ali.have.chicken","ali.have.rice","ali.have.sandwich","ali.have.bread","ali.have.water","ali.have.milk","ali.have.juice","ali.have.yoghurt","ali.have.pancakes","ali.have.biscuits","ali.have.noodles","ali.have.chocolate","ali.have.chips","ali.have.donut","ali.have.cake","ali.have.lollipop","ali.have.soda","ali.have.burger","ali.have.fries","ali.have.icecream","ali.have.pear","ali.have.kiwi","ali.have.mango","ali.have.peach","ali.have.pizza","ali.have.cupcake","ali.have.cookies","ali.have.smoothie","ali.have.soup","ali.will.0","ali.will.1","ali.thirsty","ali.ch","ali.oo","ali.happy.0","ali.happy.1","ali.happy.2","ali.wow","ali.unhealthy.0","ali.unhealthy.1","ali.wrong.0","ali.wrong.1","ali.wait.0","ali.wait.1","ali.yes","ali.no","ali.bye","bader.greet.0","bader.greet.1","bader.box","bader.want.apple","bader.and.apple","bader.want.banana","bader.and.banana","bader.want.orange","bader.and.orange","bader.want.watermelon","bader.and.watermelon","bader.want.strawberries","bader.and.strawberries","bader.want.dates","bader.and.dates","bader.want.carrot","bader.and.carrot","bader.want.cucumber","bader.and.cucumber","bader.want.tomato","bader.and.tomato","bader.want.broccoli","bader.and.broccoli","bader.want.lettuce","bader.and.lettuce","bader.want.corn","bader.and.corn","bader.want.egg","bader.and.egg","bader.want.cheese","bader.and.cheese","bader.want.chicken","bader.and.chicken","bader.want.rice","bader.and.rice","bader.want.sandwich","bader.and.sandwich","bader.want.bread","bader.and.bread","bader.want.water","bader.and.water","bader.want.milk","bader.and.milk","bader.want.juice","bader.and.juice","bader.want.yoghurt","bader.and.yoghurt","bader.want.pancakes","bader.and.pancakes","bader.want.biscuits","bader.and.biscuits","bader.want.noodles","bader.and.noodles","bader.want.chocolate","bader.and.chocolate","bader.want.chips","bader.and.chips","bader.want.donut","bader.and.donut","bader.want.cake","bader.and.cake","bader.want.lollipop","bader.and.lollipop","bader.want.soda","bader.and.soda","bader.want.burger","bader.and.burger","bader.want.fries","bader.and.fries","bader.want.icecream","bader.and.icecream","bader.want.pear","bader.and.pear","bader.want.kiwi","bader.and.kiwi","bader.want.mango","bader.and.mango","bader.want.peach","bader.and.peach","bader.want.pizza","bader.and.pizza","bader.want.cupcake","bader.and.cupcake","bader.want.cookies","bader.and.cookies","bader.want.smoothie","bader.and.smoothie","bader.want.soup","bader.and.soup","bader.have.apple","bader.have.banana","bader.have.orange","bader.have.watermelon","bader.have.strawberries","bader.have.dates","bader.have.carrot","bader.have.cucumber","bader.have.tomato","bader.have.broccoli","bader.have.lettuce","bader.have.corn","bader.have.egg","bader.have.cheese","bader.have.chicken","bader.have.rice","bader.have.sandwich","bader.have.bread","bader.have.water","bader.have.milk","bader.have.juice","bader.have.yoghurt","bader.have.pancakes","bader.have.biscuits","bader.have.noodles","bader.have.chocolate","bader.have.chips","bader.have.donut","bader.have.cake","bader.have.lollipop","bader.have.soda","bader.have.burger","bader.have.fries","bader.have.icecream","bader.have.pear","bader.have.kiwi","bader.have.mango","bader.have.peach","bader.have.pizza","bader.have.cupcake","bader.have.cookies","bader.have.smoothie","bader.have.soup","bader.will.0","bader.will.1","bader.thirsty","bader.ch","bader.oo","bader.happy.0","bader.happy.1","bader.happy.2","bader.wow","bader.unhealthy.0","bader.unhealthy.1","bader.wrong.0","bader.wrong.1","bader.wait.0","bader.wait.1","bader.yes","bader.no","bader.bye","hamad.yesdo","hamad.nodont","hamad.yesshe","hamad.noshe","hamad.yeshe","hamad.nohe","hamad.welcome0","hamad.welcome1","hamad.here","hamad.oops","hamad.share","hamad.yay","n.name.apple","n.sent.apple","n.name.banana","n.sent.banana","n.name.orange","n.sent.orange","n.name.watermelon","n.sent.watermelon","n.name.strawberries","n.sent.strawberries","n.name.dates","n.sent.dates","n.name.carrot","n.sent.carrot","n.name.cucumber","n.sent.cucumber","n.name.tomato","n.sent.tomato","n.name.broccoli","n.sent.broccoli","n.name.lettuce","n.sent.lettuce","n.name.corn","n.sent.corn","n.name.egg","n.sent.egg","n.name.cheese","n.sent.cheese","n.name.chicken","n.sent.chicken","n.name.rice","n.sent.rice","n.name.sandwich","n.sent.sandwich","n.name.bread","n.sent.bread","n.name.water","n.sent.water","n.name.milk","n.sent.milk","n.name.juice","n.sent.juice","n.name.yoghurt","n.sent.yoghurt","n.name.pancakes","n.sent.pancakes","n.name.honey","n.sent.honey","n.name.flour","n.sent.flour","n.name.biscuits","n.sent.biscuits","n.name.noodles","n.sent.noodles","n.name.chocolate","n.sent.chocolate","n.name.chips","n.sent.chips","n.name.donut","n.sent.donut","n.name.cake","n.sent.cake","n.name.lollipop","n.sent.lollipop","n.name.soda","n.sent.soda","n.name.burger","n.sent.burger","n.name.fries","n.sent.fries","n.name.icecream","n.sent.icecream","n.name.pear","n.sent.pear","n.name.kiwi","n.sent.kiwi","n.name.mango","n.sent.mango","n.name.peach","n.sent.peach","n.name.pizza","n.sent.pizza","n.name.cupcake","n.sent.cupcake","n.name.cookies","n.sent.cookies","n.name.smoothie","n.sent.smoothie","n.name.soup","n.sent.soup","n.day","n.drag","n.send","n.healthy","n.nothealthy","n.great","n.super","n.try","n.star1","n.star2","n.star3","n.dayend","n.unlock","n.newplace","n.cafeteria","n.mill","n.pancake","n.pk.need","n.pk.mix","n.pk.done","n.ch","n.oo","n.th","n.build","n.special","n.rest","n.shop","n.bought","n.nocoins","n.book","n.mill.story","n.blender","n.w.chair","n.w.balloon","n.w.spoon","n.w.school","n.w.children","n.w.food","n.w.chew","n.w.choose","n.w.moon","n.w.three","n.w.think","n.w.thank","n.w.teeth","n.w.church","n.w.boot","n.w.cheese","n.w.chicken","n.w.room","n.w.bath","n.w.mouth"]);
+const sentOf=id=>{const f=F[id],n=f.nm;const plural=n.endsWith('s')||['broccoli','lettuce','corn','chicken','cheese','rice','bread','water','milk','orange juice','yoghurt','honey','flour','chocolate','soda','pizza','cake','ice cream','watermelon','soup'].includes(n);const art='aeiou'.includes(n[0])?'an':'a';const have=plural?`I have ${n}.`:`I have ${art} ${n}.`;const verb=n.endsWith('s')?'They are':'It is';return `${have} ${verb} ${f.h?'healthy':'not healthy'}.`};
+
+/* ================= STATE ================= */
+const SAVE='hamadLunchbox_v1';
+const DEF={coins:0,stars:0,day:1,own:[],outfit:'hamad',book:[],seen:{},shared:0,served:0,set:{music:1,voice:1,names:1,limit:0},lim:{date:'',n:0},loc:'shop',visited:{}};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(SAVE)||'{}'));S.set=Object.assign({},DEF.set,S.set||{});S.lim=S.lim||{date:'',n:0}}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+const owned=id=>S.own.includes(id);
+function stock(loc){const s=new Set(BASE_FOODS);ITEMS.forEach(it=>{if(owned(it.id)&&it.gives)it.gives.forEach(g=>s.add(g))});
+ if(S.day>=3)['burger','fries','pizza','icecream','lollipop'].forEach(x=>s.add(x));
+ if(S.day>=2)s.add('yoghurt');
+ if(loc==='mill'){['bread','biscuits','cookies','cake','cupcake'].forEach(x=>s.add(x))}
+ if(loc==='cafe'){['rice','yoghurt'].forEach(x=>s.add(x))}
+ return FOODS.map(f=>f[0]).filter(x=>s.has(x)&&x!=='flour'&&x!=='honey')}
+
+/* ================= STAGE ================= */
+const $=id=>document.getElementById(id);const stage=$('stage');let SC=1,rotSkip=0;
+function fit(){const w=innerWidth,h=innerHeight;SC=Math.min(w/1600,h/900);stage.style.transform=`translate(${(w-1600*SC)/2}px,${(h-900*SC)/2}px) scale(${SC})`;$('rot').style.display=(!rotSkip&&h>w*1.15)?'flex':'none'}
+addEventListener('resize',fit);fit();
+const pt=e=>{const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/SC,y:(e.clientY-r.top)/SC}};
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sp=n=>'assets/sp/'+n+'.webp';
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));refreshHud()}
+function refreshHud(){document.querySelectorAll('.cCoins').forEach(e=>e.textContent=S.coins);document.querySelectorAll('.cStars').forEach(e=>e.textContent=S.stars);document.querySelectorAll('.cDay').forEach(e=>e.textContent=S.day)}
+function tap(el,fn){el.addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('click');fn(e)})}
+
+/* ================= AUDIO ================= */
+const A={};let silentEl=null;
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return 'data:audio/wav;base64,'+btoa(s)}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!silentEl){silentEl=document.createElement('audio');silentEl.src=silentWav();silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.volume=.01}const p=silentEl.play();p&&p.catch&&p.catch(()=>{})}catch(e){}
+ if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume().catch(()=>{});try{const b=A.ctx.createBuffer(1,1,22050),s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.ctx.destination);s.start(0)}catch(e){}}}
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(A.ctx&&A.ctx.state==='running'&&silentEl&&!silentEl.paused)return;unlockAudio()},{capture:true,passive:true}));
+function audioInit(){unlockAudio();if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=A.ctx=new C();setTimeout(unlockAudio,0);
+ A.master=c.createGain();A.master.connect(c.destination);A.music=c.createGain();A.sfx=c.createGain();A.voice=c.createGain();[A.music,A.sfx,A.voice].forEach(g=>g.connect(A.master));A.sfx.gain.value=.7;A.voice.gain.value=1.1;setMusicVol();
+ const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.noise=nb;
+ ['n.drag','n.send','n.day','n.healthy','n.nothealthy','n.great','n.try'].forEach(k=>voLoad(k).catch(()=>{}))}
+function setMusicVol(){if(A.ctx)A.music.gain.setTargetAtTime(S.set.music?(A.ducked?.1:.38):0,A.ctx.currentTime,.3)}
+function duck(on){A.ducked=on;setMusicVol()}
+function env(g,t,a,pk,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,t,d,type='sine',v=.2,f2){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);o.connect(g);g.connect(A.sfx);env(g,t,.008,v,d);o.start(t);o.stop(t+d+.05)}
+function nz(t,d,f,q,v,type='bandpass'){const c=A.ctx,s=c.createBufferSource();s.buffer=A.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();s.connect(fl);fl.connect(g);g.connect(A.sfx);env(g,t,.004,v,d);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+const SFX={click:t=>tone(880,t,.05,'sine',.06),
+ pop:t=>{tone(520,t,.09,'sine',.16,900);tone(1040,t+.05,.1,'triangle',.06)},
+ drop:t=>{tone(300,t,.12,'sine',.18,620);nz(t,.06,2500,1,.08)},
+ remove:t=>tone(700,t,.12,'sine',.12,300),
+ bell:t=>{for(const o of [0,.25]){tone(2093,t+o,.7,'sine',.14);tone(2637,t+o,.5,'sine',.06);tone(4186,t+o,.25,'sine',.03)}},
+ coin:t=>{tone(1568,t,.08,'square',.05);tone(2093,t+.07,.25,'square',.05)},
+ good:t=>[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.08,.35,'triangle',.14)),
+ great:t=>[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,t+i*.07,.45,'triangle',.13)),
+ bad:t=>{tone(392,t,.22,'triangle',.14,330);tone(311,t+.18,.35,'triangle',.12,260)},
+ star:t=>{tone(1318,t,.12,'triangle',.14);tone(1760,t+.07,.25,'triangle',.12)},
+ door:t=>{tone(1318,t,.5,'sine',.1);tone(1047,t+.18,.7,'sine',.1)},
+ whoosh:t=>nz(t,.3,900,.6,.18,'bandpass'),
+ stir:t=>nz(t,.18,600,1.5,.2),
+ sizzle:t=>nz(t,.9,5000,.5,.08,'highpass'),
+ flip:t=>{nz(t,.1,900,1,.2);tone(220,t,.15,'sine',.12,440)},
+ heart:t=>[659,784,988,1318].forEach((f,i)=>tone(f,t+i*.1,.5,'sine',.12)),
+ tick:t=>tone(1200,t,.03,'square',.03)};
+function sfx(n){if(A.ctx&&SFX[n])try{SFX[n](A.ctx.currentTime)}catch(e){}}
+// music
+const MUS={};let curMus=null;
+function loadBuf(url){return fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>A.ctx.decodeAudioData(ab,res,rej)))}
+function music(n){if(!A.ctx||curMus===n)return;curMus=n;const old=A.track;if(old){old.g.gain.setTargetAtTime(0,A.ctx.currentTime,.4);setTimeout(()=>{try{old.s.stop()}catch(e){}},2000)}A.track=null;
+ (MUS[n]=MUS[n]||loadBuf('assets/music/'+n+'.mp3')).then(buf=>{if(curMus!==n)return;const s=A.ctx.createBufferSource();s.buffer=buf;s.loop=true;const g=A.ctx.createGain();g.gain.value=0;s.connect(g);g.connect(A.music);s.start();g.gain.setTargetAtTime(1,A.ctx.currentTime,1);A.track={s,g}}).catch(()=>{})}
+// voice
+const voBuf={};let voSrc=null,voTok=0;
+function voLoad(k){if(voBuf[k])return voBuf[k];return voBuf[k]=loadBuf('assets/vo/'+k+'.mp3').catch(e=>{delete voBuf[k];throw e})}
+function stopVoice(){voTok++;if(voSrc){try{voSrc.onended=null;voSrc.stop()}catch(e){}voSrc=null}duck(false)}
+function playKey(k,tok){return new Promise(async res=>{if(!S.set.voice||!A.ctx||!VOK.has(k))return res(false);try{const b=await voLoad(k);if(tok!==voTok)return res(false);const s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.voice);voSrc=s;duck(true);s.onended=()=>{if(voSrc===s){voSrc=null;duck(false)}res(true)};s.start();setTimeout(()=>res(true),(b.duration+1)*1000)}catch(e){res(false)}})}
+async function say(keys,gap=120){if(typeof keys==='string')keys=[keys];stopVoice();const tok=voTok;for(const k of keys){if(tok!==voTok)return false;if(typeof k==='number'){await wait(k);continue}await playKey(k,tok);if(tok!==voTok)return false;await wait(gap)}return tok===voTok}
+function sayOver(k){/* play without cancelling queue (names) */if(!S.set.voice||!A.ctx||!VOK.has(k))return;voLoad(k).then(b=>{const s=A.ctx.createBufferSource();s.buffer=b;s.connect(A.voice);s.start()}).catch(()=>{})}
+function preKeys(ks){ks.forEach(k=>VOK.has(k)&&voLoad(k).catch(()=>{}))}
+
+/* ================= FX ================= */
+function popText(txt,x,y,col){const d=document.createElement('div');d.className='pop';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';if(col)d.style.color=col;stage.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function sparks(x,y,n=16,cols=['#ffd34d','#ff7aa8','#7fd85a','#6cc4ff']){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='spark';s.style.background=pick(cols);s.style.left=x+'px';s.style.top=y+'px';stage.appendChild(s);const a=rnd(0,6.28),r=rnd(60,180);s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px) scale(.2)`,opacity:0}],{duration:rnd(600,1000),easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>s.remove()}}
+function hearts(x,y,n=8){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='pop';s.textContent='❤';s.style.color='#ff5d8f';s.style.fontSize=rnd(36,64)+'px';s.style.left=(x+rnd(-90,90))+'px';s.style.top=(y+rnd(-30,30))+'px';s.style.animationDelay=rnd(0,.5)+'s';stage.appendChild(s);setTimeout(()=>s.remove(),2000)}}
+function flyImg(src,x0,y0,x1,y1,size=90,ms=550){return new Promise(res=>{const i=document.createElement('img');i.src=src;i.className='fly';Object.assign(i.style,{left:x0-size/2+'px',top:y0-size/2+'px',width:size+'px',height:size+'px',objectFit:'contain'});stage.appendChild(i);requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transitionDuration=ms+'ms';i.style.transform=`translate(${x1-x0}px,${y1-y0}px) scale(.8)`}));setTimeout(()=>{i.remove();res()},ms)})}
+async function coinsFly(n,x,y){const t=document.querySelector('#sPlay.on .pill img')||document.querySelector('.scr.on .pill img');let tx=60,ty=50;if(t){const r=t.getBoundingClientRect(),s=stage.getBoundingClientRect();tx=(r.left-s.left)/SC+24;ty=(r.top-s.top)/SC+24}
+ const k=Math.min(8,Math.max(3,Math.round(n/3)));for(let i=0;i<k;i++){setTimeout(()=>{flyImg(sp('coin'),x+rnd(-40,40),y+rnd(-30,30),tx,ty,54,600).then(()=>{sfx('coin')})},i*70)}
+ await wait(k*70+600);S.coins+=n;save();refreshHud()}
+let toastT=0;function toast(t,ms=1800){const e=$('toast');e.innerHTML=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+function hint(x,y){const h=$('hint');if(x==null){h.classList.remove('on');return}h.style.left=x+'px';h.style.top=y+'px';h.classList.add('on')}
+
+/* ================= MODAL ================= */
+function modal(html,cls){const m=$('modal');$('mBox').innerHTML=html;m.classList.add('on');return $('mBox')}
+function closeModal(){$('modal').classList.remove('on')}
+
+/* ================= TITLE ================= */
+function goTitle(){stopVoice();show('sTitle');music('m_title');refreshHud()}
+tap($('bPlay'),()=>{if(limitHit())return restScreen();goMap()});
+tap($('bBook'),()=>openBook('sTitle'));
+tap($('bShopT'),()=>openShop('sTitle'));
+tap($('bSet'),settings);
+function settings(){const b=modal(`<div class="title" style="font-size:54px;margin-bottom:20px">Settings</div><div id="setRows" style="display:flex;flex-direction:column;gap:18px;align-items:center"></div><button class="btn g" id="sOk" style="position:relative;margin-top:26px;width:260px;height:84px;font-size:38px">OK</button>`);
+ const rows=[['music','🎵 Music'],['voice','🗣 Voices'],['names','🍎 Say food names']];const R=b.querySelector('#setRows');
+ rows.forEach(([k,n])=>{const bt=document.createElement('button');bt.className='btn '+(S.set[k]?'g':'w');bt.style.cssText='position:relative;width:560px;height:80px;font-size:34px';bt.textContent=n+(S.set[k]?' : ON':' : OFF');tap(bt,()=>{S.set[k]=S.set[k]?0:1;save();setMusicVol();settings()});R.appendChild(bt)});
+ const lb=document.createElement('button');lb.className='btn b';lb.style.cssText='position:relative;width:560px;height:80px;font-size:32px';lb.textContent='📅 Days per day: '+(S.set.limit||'No limit');tap(lb,()=>{S.set.limit={0:3,3:5,5:0}[S.set.limit||0];save();settings()});R.appendChild(lb);
+ const rs=document.createElement('button');rs.className='btn p';rs.style.cssText='position:relative;width:560px;height:70px;font-size:28px';rs.textContent='↺ Start a new game';tap(rs,()=>{const c=modal(`<div class="title" style="font-size:44px">Start again? All coins and items will be lost.</div><div style="display:flex;gap:30px;justify-content:center;margin-top:30px"><button class="btn p" id="y" style="position:relative;width:240px;height:80px;font-size:34px">Yes</button><button class="btn g" id="n" style="position:relative;width:240px;height:80px;font-size:34px">No</button></div>`);tap(c.querySelector('#y'),()=>{S=JSON.parse(JSON.stringify(DEF));save();closeModal();goTitle()});tap(c.querySelector('#n'),settings)});R.appendChild(rs);
+ tap(b.querySelector('#sOk'),closeModal)}
+const today=()=>new Date().toDateString();
+function limitHit(){if(!S.set.limit)return false;if(S.lim.date!==today())return false;return S.lim.n>=S.set.limit}
+function restScreen(){const b=modal(`<div style="font-size:110px">🌙</div><div class="title" style="font-size:52px">Great work today!<br>Come back tomorrow.</div><button class="btn g" id="rOk" style="position:relative;margin-top:26px;width:260px;height:84px;font-size:38px">OK</button>`);say('n.rest');tap(b.querySelector('#rOk'),()=>{closeModal();goTitle()})}
+
+/* ================= MAP ================= */
+function goMap(){show('sMap');music('m_title');const L=$('locs');L.innerHTML='';const keys=Object.keys(LOCS);
+ keys.forEach((k,i)=>{const lo=LOCS[k],lock=S.day<lo.unlock;const d=document.createElement('div');d.className='loc'+(lock?' lock':'');d.style.left=(70+i*500)+'px';d.innerHTML=`<div class="bg" style="background-image:url(assets/img/${lo.bg}.jpg)"></div><div class="nm">${lo.n}<small>${lock?'Opens on day '+lo.unlock:'Tap to open'}</small></div>`;
+  tap(d,()=>{if(lock){sfx('bad');toast('Opens on day '+lo.unlock+' 🔒');return}startDay(k)});L.appendChild(d)});
+ const nxt=keys.find(k=>S.day<LOCS[k].unlock);$('mapNext').textContent=nxt?`${LOCS[nxt].n} opens on day ${LOCS[nxt].unlock}`:'All places open!';
+ if(keys.length===1)startDay('shop')}
+tap($('mapHome'),goTitle);
+
+/* ================= PLAY ================= */
+let G=null;// day state
+const TRAY={cat:'fruit',off:0};
+function hamadPose(p){$('hamImg').src=sp((S.outfit||'hamad')+'_'+p)}
+function custPose(p){if(G&&G.c)$('custImg').src=sp(G.c.id+'_'+p)}
+function setLoc(k){const lo=LOCS[k];$('pBg').style.backgroundImage=`url(assets/img/${lo.bg}.jpg)`;const ct=$('counter');ct.style.backgroundImage=`url(assets/img/${lo.bg}.jpg)`;ct.style.top=lo.cy+'px';
+ const cu=$('cust');cu.style.top=(lo.cy-490)+'px';cu.style.height='600px';
+ const dc=$('decor');dc.innerHTML='';if(k==='shop')ITEMS.filter(it=>it.cat==='decor'&&owned(it.id)).forEach(it=>{const i=document.createElement('img');i.src=sp(it.ic);i.className='abs';Object.assign(i.style,{left:it.pos[0]+'px',top:it.pos[1]+'px',width:it.pos[2]+'px',filter:'drop-shadow(0 6px 6px rgba(0,0,0,.25))'});dc.appendChild(i)})}
+async function startDay(loc){audioInit();closeModal();S.loc=loc;save();
+ const first=!S.visited[loc];S.visited[loc]=1;save();
+ if(loc==='mill'&&first){show('sPlay');setLoc(loc);$('cust').style.opacity=0;$('bubble').classList.add('hide');
+  const b=modal(`<div style="display:flex;gap:30px;align-items:center"><img src="assets/img/bg_mill.jpg" style="width:420px;border-radius:20px"><div style="font-size:36px;text-align:left;line-height:1.35">Hamad went on a school trip to <b>Kuwait Flour Mills</b>. He saw how the bakers made <b>bread</b> and <b>biscuits</b>.</div></div><button class="btn g" id="mOk" style="position:relative;margin-top:26px;width:280px;height:84px;font-size:38px">Let's go!</button>`);say('n.mill.story');await new Promise(r=>tap(b.querySelector('#mOk'),r));closeModal()}
+ const lo=LOCS[loc],st=stock(loc);const healthy=st.filter(x=>F[x].h&&x!=='pancakes');
+ const N=S.day===1?5:6;
+ G={loc,st,special:pick(healthy),n:N,i:-1,dots:[],stars:0,coins:0,okCount:0,hungryUsed:false,lastC:null,tut:S.day===1&&S.served===0};
+ show('sPlay');setLoc(loc);music('m_shop');hamadPose('idle');$('cust').style.opacity=0;$('bubble').classList.add('hide');$('answers').classList.remove('on');
+ $('spImg').src=sp(G.special);$('spName').textContent=cap(F[G.special].nm);
+ $('dots').innerHTML='';for(let i=0;i<N;i++){const d=document.createElement('i');$('dots').appendChild(d);G.dots.push(d)}
+ TRAY.cat='fruit';TRAY.off=0;renderTray();clearBox();
+ toast(`Day ${S.day} · ${lo.n}`,2200);
+ await say([lo.say&&first?lo.say:'n.day',200,'n.special','n.name.'+G.special]);
+ nextCustomer()}
+tap($('special'),()=>say(['n.special','n.name.'+G.special]));
+tap($('pHome'),()=>{const b=modal(`<div class="title" style="font-size:56px">Paused</div><div style="display:flex;gap:30px;justify-content:center;margin-top:30px"><button class="btn g" id="c" style="position:relative;width:300px;height:90px;font-size:38px">▶ Continue</button><button class="btn w" id="h" style="position:relative;width:300px;height:90px;font-size:38px">🏠 Home</button></div>`);G&&(G.paused=true);tap(b.querySelector('#c'),()=>{G&&(G.paused=false);closeModal()});tap(b.querySelector('#h'),()=>{closeModal();endCust();G=null;goTitle()})});
+
+/* ---- tray ---- */
+function renderTray(){const T=$('tabs');T.innerHTML='';const st=G?G.st:stock('shop');
+ CATS.forEach(c=>{const list=st.filter(x=>c.f(F[x]));if(!list.length)return;const t=document.createElement('div');t.className='tab'+(TRAY.cat===c.k?' on':'');t.innerHTML=`<img src="${sp(c.ic)}">${c.n}`;tap(t,()=>{TRAY.cat=c.k;TRAY.off=0;renderTray()});T.appendChild(t)});
+ const cat=CATS.find(c=>c.k===TRAY.cat);const list=st.filter(x=>cat.f(F[x]));const I=$('items');I.innerHTML='';
+ list.forEach(id=>{const d=document.createElement('div');d.className='food'+(G&&G.special===id?' special':'');d.dataset.id=id;d.innerHTML=`<img src="${sp(id)}"><span>${cap(F[id].nm)}</span>`;foodPointer(d,id);I.appendChild(d)});
+ I.scrollLeft=TRAY.off;$('arL').style.visibility=$('arR').style.visibility=list.length>6?'visible':'hidden'}
+tap($('arL'),()=>{TRAY.off=Math.max(0,$('items').scrollLeft-354);$('items').scrollTo({left:TRAY.off,behavior:'smooth'})});
+tap($('arR'),()=>{TRAY.off=$('items').scrollLeft+354;$('items').scrollTo({left:TRAY.off,behavior:'smooth'})});
+function foodPointer(el,id){let st=null,drag=null;
+ el.addEventListener('pointerdown',e=>{unlockAudio();st=pt(e);el.setPointerCapture&&el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);if(!drag&&Math.hypot(p.x-st.x,p.y-st.y)>14){drag=document.createElement('img');drag.src=sp(id);drag.className='fly';Object.assign(drag.style,{width:'110px',height:'110px',objectFit:'contain',transition:'none'});stage.appendChild(drag)}
+  if(drag){drag.style.left=p.x-55+'px';drag.style.top=p.y-55+'px';$('box').classList.toggle('glow',overBox(p))}});
+ const up=e=>{if(!st)return;const p=pt(e);if(drag){drag.remove();drag=null;$('box').classList.remove('glow');if(overBox(p))addFood(id,p)}else if(e.type==='pointerup')addFood(id,null,el);st=null};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{if(drag){drag.remove();drag=null}st=null})}
+const overBox=p=>p.x>1150&&p.x<1480&&p.y>460&&p.y<820;
+
+/* ---- lunchbox ---- */
+let BOX=[];
+function clearBox(){BOX=[];$('boxImg').src=sp('lunchbox_open');$('slots').style.opacity=1;renderBox()}
+function renderBox(){const S2=$('slots');S2.innerHTML='';BOX.forEach((id,i)=>{const im=document.createElement('img');im.className='it';im.src=sp(id);im.addEventListener('pointerup',e=>{e.stopPropagation();if(!G||!G.canServe)return;BOX.splice(i,1);sfx('remove');renderBox()});S2.appendChild(im)});
+ $('bell').classList.toggle('ready',!!(G&&G.canServe&&BOX.length))}
+async function addFood(id,p,el){if(!G||!G.c)return;if(S.set.names)sayOver('n.name.'+id);
+ if(!G.canServe){sfx('pop');return}
+ if(BOX.length>=4){sfx('bad');toast('The lunchbox is full! Tap food in the box to take it out.',2200);return}
+ let x0,y0;if(p){x0=p.x;y0=p.y}else{const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();x0=(r.left-s.left)/SC+56;y0=(r.top-s.top)/SC+50}
+ BOX.push(id);sfx('whoosh');await flyImg(sp(id),x0,y0,1315,650,96,380);sfx('drop');renderBox();
+ if(G.tut&&G.tutStep===1){G.tutStep=2;hint(1500,700);say('n.send')}}
+tap($('box'),()=>{});
+$('bell').addEventListener('pointerup',e=>{unlockAudio();serve()});
+
+/* ---- customers / orders ---- */
+function pickCustomer(){const pool=LOCS[G.loc].cust.filter(c=>c!==G.lastC);return pick(pool)}
+function makeOrder(cid){const kind=CUST[cid].kind,st=G.st,healthy=st.filter(x=>F[x].h),d=Math.min(3,1+Math.floor((S.day-1)/2));
+ const types=[];const add=(t,w)=>{for(let i=0;i<w;i++)types.push(t)};
+ add('want',5);add('box',3);add('will',2);
+ if(HAVE_Q.includes(cid))add('have',3);
+ if(kind==='she'||kind==='he')add('does',4);
+ if(st.includes('water'))add('thirsty',1);
+ if(S.day>=2&&healthy.some(x=>F[x].tags.includes('ch')))add('ch',2);
+ if(S.day>=2&&healthy.some(x=>F[x].tags.includes('oo')))add('oo',2);
+ if(kind==='kid'&&!G.hungryUsed&&S.day>=2)add('hungry',2);
+ if(G.tut)return {type:'want',items:['apple']};
+ let t=pick(types);
+ if(t==='hungry')G.hungryUsed=true;
+ const servable=healthy.filter(x=>x!=='pancakes'||owned('oven'));
+ const wantList=n=>{let pool=servable.slice();if(G.loc==='mill')pool=pool.concat(['bread','bread','pancakes'].filter(x=>st.includes(x)));const out=[];if(Math.random()<.35&&!out.includes(G.special))out.push(G.special);while(out.length<n){const x=pick(pool);if(!out.includes(x))out.push(x)}return shuf(out).slice(0,n)};
+ if(t==='want')return {type:'want',items:wantList(Math.min(d,3))};
+ if(t==='box')return {type:'box',n:Math.min(4,d+1)};
+ if(t==='will')return {type:'will',n:Math.min(4,d+1),plan:Math.floor(Math.random()*2)};
+ if(t==='thirsty')return {type:'thirsty'};
+ if(t==='ch'||t==='oo')return {type:t};
+ if(t==='hungry')return {type:'hungry'};
+ if(t==='have'){const all=FOODS.map(f=>f[0]).filter(x=>x!=='flour'&&x!=='honey'&&F[x].h);const yes=Math.random()<.55;let x=yes?pick(servable):pick(all.filter(z=>!st.includes(z)));if(!x){x=pick(servable)}return {type:'have',q:x,yes:st.includes(x),then:wantList(1)}}
+ if(t==='does'){const likes=shuf(servable).slice(0,2);const dis=shuf(FOODS.map(f=>f[0]).filter(x=>!likes.includes(x)&&x!=='flour'&&x!=='honey'&&F[x].h)).slice(0,2);const yes=Math.random()<.5;return {type:'does',q:yes?likes[0]:dis[0],yes,likes,dis,then:likes.slice()}}
+ return {type:'want',items:wantList(1)}}
+function orderKeys(cid,o){const k=[];if(o.type==='want'){o.items.forEach((x,i)=>k.push(`${cid}.${i?'and':'want'}.${x}`))}
+ else if(o.type==='box')k.push(cid+'.box');else if(o.type==='will')k.push(`${cid}.will.${o.plan}`);else if(o.type==='thirsty')k.push(cid+'.thirsty');else if(o.type==='ch'||o.type==='oo')k.push(`${cid}.${o.type}`);else if(o.type==='hungry')k.push(cid+'.hungry');else if(o.type==='have')k.push(`${cid}.have.${o.q}`);else if(o.type==='does')k.push(`${cid}.does.${o.q}`);return k}
+function chip(id,ok){return `<div class="chip${ok?' ok':''}"><img src="${sp(id)}">${cap(F[id].nm)}</div>`}
+function bubble(o,cid){const c=CUST[cid];let t='',ch='';
+ if(o.type==='want'){t=o.items.map((x,i)=>i?`And ${F[x].ph}.`:`Can I have ${F[x].ph}, please?`).join(' ');ch=o.items.map(x=>chip(x)).join('')}
+ else if(o.type==='box'){t='Can I have a healthy lunchbox, please?';ch=`<div class="chip">🍎🥕🥛 ${o.n} healthy foods</div>`}
+ else if(o.type==='will'){t=WILL[cid][o.plan]+' I need healthy food!';ch=`<div class="chip">⚡ ${o.n} healthy foods</div>`}
+ else if(o.type==='thirsty'){t="Phew! I'm so <span class='tag'>th</span>irsty!";ch=`<div class="chip">💧 a healthy drink</div>`}
+ else if(o.type==='ch'){t="I want food with the <span class='tag'>ch</span> sound!";ch=`<div class="chip">ch… like <b style="margin-left:6px">cheese, chicken</b></div>`}
+ else if(o.type==='oo'){t="I want food with the <span class='tag'>oo</span> sound!";ch=`<div class="chip">oo… like <b style="margin-left:6px">spoon, food</b></div>`}
+ else if(o.type==='hungry'){t="I forgot my lunchbox… I'm hungry.";ch=''}
+ else if(o.type==='have'){t=`Do you have ${pl(o.q)}?`;ch=chip(o.q)}
+ else if(o.type==='does'){const p=c.kind==='she'?'she':'he';t=`Does ${p} like ${pl(o.q)}?`;ch=chip(o.q)}
+ $('say').innerHTML=t;$('chips').innerHTML=ch;$('bubble').classList.remove('hide')}
+function setPat(v){$('patI').style.transform=`scaleX(${Math.max(0,v)})`}
+async function nextCustomer(){if(!G)return;G.i++;if(G.i>=G.n)return endDay();
+ G.dots.forEach((d,i)=>d.className=i<G.i?'done':i===G.i?'cur':'');if(G.i>0)G.dots.forEach((d,i)=>{if(i<G.i)d.textContent='✓'});
+ const cid=pickCustomer();G.lastC=cid;const o=makeOrder(cid);G.c={id:cid,o,mist:0,t0:performance.now(),late:false,w1:false,w2:false,answered:false};const me0=G.c,ok0=()=>G&&G.c===me0;
+ const keys=orderKeys(cid,o);preKeys([cid+'.greet.0',cid+'.greet.1',...keys,cid+'.happy.0',cid+'.happy.1',cid+'.happy.2',cid+'.wow',cid+'.unhealthy.0',cid+'.wrong.0']);
+ clearBox();G.canServe=false;$('answers').classList.remove('on');$('bubble').classList.add('hide');$('sPlay').classList.remove('ask');
+ custPose('n');const cu=$('cust');cu.style.transition='none';cu.style.opacity=1;cu.style.transform='translateX(700px)';void cu.offsetWidth;cu.style.transition='';sfx('door');cu.style.transform='translateX(0)';cu.className='';
+ await wait(600);if(!ok0())return;cu.className='idle';hamadPose('idle');
+ const greet=`${cid}.greet.${Math.random()<.5?0:1}`;
+ const seq=[greet];if(Math.random()<.35)seq.push('hamad.welcome'+(Math.random()<.5?0:1));
+ custPose('h');await say(seq);if(!ok0())return;custPose('n');
+ bubble(o,cid);hamadPose('think');if(['want','box','will','thirsty','ch','oo'].includes(o.type)){G.canServe=true;G.c.t0=performance.now();renderBox()}
+ const me=G.c;await say(keys,180);if(!G||G.c!==me||me.busy)return;
+ // narrator helpers first time
+ if(o.type==='thirsty'&&!S.seen.th){S.seen.th=1;save();await say('n.th')}if(!ok0())return;
+ if(!G||G.c!==me||me.busy)return;
+ if((o.type==='ch'||o.type==='oo')&&!S.seen[o.type]){S.seen[o.type]=1;save();await say('n.'+o.type)}if(!ok0()||me0.busy)return;
+ if(o.type==='have'||o.type==='does')return askQuestion();
+ if(o.type==='hungry')return askShare();
+ openServe()}
+function openServe(){if(!G)return;G.canServe=true;G.c.t0=performance.now();renderBox();
+ if(G.tut){G.tutStep=1;TRAY.cat='fruit';renderTray();setTimeout(()=>{const el=document.querySelector('.food[data-id=apple]');if(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();hint((r.left-s.left)/SC+40,(r.top-s.top)/SC+20)}},100);say('n.drag')}}
+tap($('rep'),()=>{if(G&&G.c)say(orderKeys(G.c.id,G.c.o),180)});
+
+// patience loop
+function loop(){requestAnimationFrame(loop);if(!G||!G.c||G.paused){return}const c=G.c;if(!G.canServe&&!c.asking){setPat(1);return}
+ const lim=(c.o.type==='want'?24+12*c.o.items.length:40)*1000;const el=performance.now()-c.t0;const v=1-el/lim;setPat(v);
+ if(G.tut)return;
+ if(v<.5&&!c.w1){c.w1=true;if(!voSrc)say(c.id+'.wait.0')}
+ if(v<.12&&!c.w2){c.w2=true;if(!voSrc)say(c.id+'.wait.1');custPose('s')}
+ if(v<0&&!c.late){c.late=true}}
+requestAnimationFrame(loop);
+
+/* ---- questions (Do/Does) ---- */
+function askQuestion(){const c=G.c,o=c.o;c.asking=true;$('sPlay').classList.add('ask');c.t0=performance.now();const A2=$('answers');A2.innerHTML='';
+ let opts;if(o.type==='have')opts=[['Yes, I do.','hamad.yesdo',true],["No, I don't.",'hamad.nodont',false]];
+ else{const she=CUST[c.id].kind==='she';opts=she?[['Yes, she does.','hamad.yesshe',true],["No, she doesn't.",'hamad.noshe',false]]:[['Yes, he does.','hamad.yeshe',true],["No, he doesn't.",'hamad.nohe',false]];
+  const kid=she?'noura':'yousef';const card=document.createElement('div');card.className='panel';card.id='kidCard';card.style.cssText='position:absolute;left:250px;top:120px;width:300px;padding:14px;z-index:9;text-align:center;font-size:26px';
+  card.innerHTML=`<div style="font-weight:700;color:#7a3e10">${she?'My daughter':'My son'} ${she?'Noura':'Yousef'}</div><div style="height:150px;overflow:hidden"><img src="${sp(kid+'_h')}" style="width:150px;margin-top:0"></div><div style="display:flex;justify-content:center;gap:4px">${o.likes.map(x=>`<div style="position:relative"><img src="${sp(x)}" style="width:70px;height:70px;object-fit:contain"><b style="position:absolute;right:-4px;top:-8px;color:#ff4d7d;font-size:30px">❤</b></div>`).join('')}${o.dis.map(x=>`<div style="position:relative;opacity:.85"><img src="${sp(x)}" style="width:70px;height:70px;object-fit:contain"><b style="position:absolute;right:-4px;top:-8px;color:#e33;font-size:30px">✖</b></div>`).join('')}</div>`;
+  $('sPlay').appendChild(card);card.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.5,.5,1)'})}
+ if(o.type==='have'){const cc=CATS.find(c=>c.f(F[o.q]));if(cc&&G.st.some(x=>cc.f(F[x]))){TRAY.cat=cc.k;TRAY.off=0;renderTray()}}
+ const D=document.createElement('div');D.className='chip';D.style.cssText='font-size:24px;align-self:center;background:#fff8ea;border-radius:16px;padding:6px 14px';D.textContent=o.type==='have'?'Look at your food tray! 👇':'Look at the card! ❤ = likes   ✖ = doesn’t like';A2.appendChild(D);
+ opts.forEach(([t,k,isYes],i)=>{const b=document.createElement('button');b.className='btn '+(i?'p':'g');b.textContent=t;b.addEventListener('click',async()=>{unlockAudio();if(c.answered)return;
+   const right=isYes===o.yes;if(!right){c.mist++;sfx('bad');b.classList.add('pr');b.animate([{transform:'translateX(-12px)'},{transform:'translateX(12px)'},{transform:'none'}],{duration:300});$('cust').className='shake';custPose('s');await say(['n.try']);$('cust').className='idle';custPose('n');return}
+   c.answered=true;c.asking=false;sfx('good');hamadPose('happy');$('hamad').className='cheer';await say([k]);if(!G||G.c!==c)return;$('hamad').className='';
+   const kc=$('kidCard');if(kc)kc.remove();A2.classList.remove('on');$('sPlay').classList.remove('ask');
+   popText('+3',1150,300);coinsFly(3,1250,330);
+   if(o.yes){custPose('h');await say([c.id+'.yes']);if(!G||G.c!==c)return;custPose('n');const extra=(o.then||[]).filter(x=>x!==o.q&&G.st.includes(x));o.items=[o.q].concat(S.day>3&&o.type==='does'?extra.slice(0,1):[]);o.type='want'}
+   else{custPose('n');await say([c.id+'.no']);if(!G||G.c!==c)return;const alt=(o.then||[]).filter(x=>x!==o.q&&G.st.includes(x));o.items=alt.length?alt.slice(0,1):[pick(G.st.filter(x=>F[x].h&&x!=='pancakes'))];o.type='want'}
+   bubble(o,c.id);G.canServe=true;c.t0=performance.now();renderBox();await say(orderKeys(c.id,o),180);if(!G||G.c!==c||c.busy)return;openServe()});A2.appendChild(b)});
+ A2.classList.add('on');G.canServe=false}
+
+/* ---- sharing ---- */
+function askShare(){const c=G.c;c.asking=true;$('sPlay').classList.add('ask');const A2=$('answers');A2.innerHTML='';
+ const card=document.createElement('div');card.className='chip';card.style.cssText='font-size:28px;align-self:center;background:#fff8ea;border-radius:16px;padding:10px 18px;gap:6px';card.innerHTML=`Hamad's lunch: <img src="${sp('apple')}" style="width:50px"><img src="${sp('sandwich')}" style="width:50px"><img src="${sp('water')}" style="width:40px">`;A2.appendChild(card);
+ const b=document.createElement('button');b.className='btn p';b.style.height='110px';b.innerHTML='❤ Share my lunch';b.addEventListener('click',async()=>{unlockAudio();if(c.answered)return;c.answered=true;A2.classList.remove('on');hamadPose('happy');$('hamad').className='cheer';
+  await say('hamad.share');if(!G||G.c!==c)return;for(const x of ['apple','sandwich','water']){await flyImg(sp(x),200,560,800,400,100,450);sfx('drop')}if(!G||G.c!==c)return;
+  custPose('h');$('cust').className='hop';sfx('heart');hearts(800,300,12);await say(c.id+'.shared');if(!G||G.c!==c)return;S.shared++;save();
+  toast('Sharing is caring! ❤',2000);c.mist=0;finishCustomer(true,true)});A2.appendChild(b);A2.classList.add('on')}
+
+/* ---- serving ---- */
+function judge(o,box){const un=box.filter(x=>!F[x].h);const healthyOnly=!un.length;
+ if(!box.length)return {r:'wrong'};
+ if(o.type==='want'){const need=o.items.slice().sort().join(),got=box.slice().sort().join();if(need===got)return {r:'ok'};if(!healthyOnly)return {r:'unhealthy'};return {r:'wrong'}}
+ if(o.type==='box'||o.type==='will'){if(!healthyOnly)return {r:'unhealthy'};if(box.length<o.n)return {r:'few'};const cats=new Set(box.map(x=>{const t=F[x].tags;return t.includes('fruit')?'f':t.includes('veg')?'v':t.includes('drink')?'d':'p'}));return {r:'ok',wow:cats.size>=3}}
+ if(o.type==='thirsty'){const dr=box.filter(x=>DRINKS.includes(x));if(!dr.length)return {r:'wrong'};if(!healthyOnly)return {r:'unhealthy'};return {r:'ok'}}
+ if(o.type==='ch'||o.type==='oo'){const has=box.filter(x=>F[x].tags.includes(o.type));if(!has.length)return {r:'wrong'};if(!healthyOnly)return {r:'unhealthy'};return {r:'ok',wow:has.length>=2}}
+ return {r:'wrong'}}
+async function serve(){if(!G||!G.c||!G.canServe)return;if(!BOX.length){sfx('bad');$('box').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:250});return}
+ hint();G.tut=false;G.canServe=false;$('bell').className='ring';sfx('bell');setTimeout(()=>$('bell').className='',600);
+ const c=G.c,o=c.o;c.busy=true;const res=judge(o,BOX);
+ $('boxImg').src=sp('lunchbox_closed');$('slots').style.opacity=0;await wait(350);if(!G||G.c!==c)return;
+ if(res.r==='ok'){await flyImg(sp('lunchbox_closed'),1315,640,800,420,200,500);if(!G||G.c!==c)return;BOX.forEach(x=>{if(!S.book.includes(x))S.book.push(x)});save();
+  return finishCustomer(true,false,res.wow)}
+ // not ok
+ c.mist++;sfx('bad');custPose('s');$('cust').className='shake';
+ if(res.r==='unhealthy'){await say([c.id+'.unhealthy.'+(Math.random()<.5?0:1),'n.nothealthy'])}
+ else if(res.r==='few'){await say([c.id+'.wrong.'+(Math.random()<.5?0:1)]);toast(`I need ${o.n} healthy foods!`)}
+ else await say([c.id+'.wrong.'+(Math.random()<.5?0:1)]);if(!G||G.c!==c)return;
+ $('cust').className='idle';custPose('n');$('slots').style.opacity=1;$('boxImg').src=sp('lunchbox_open');
+ // remove the wrong items: unhealthy ones out, keep the rest for retry
+ if(res.r==='unhealthy')BOX=BOX.filter(x=>F[x].h);else if(res.r==='wrong'&&o.type==='want')BOX=BOX.filter(x=>o.items.includes(x));
+ c.busy=false;renderBox();G.canServe=true;renderBox();if(G.c.mist>=2&&o.type==='want'){bubble(o,c.id);$('chips').querySelectorAll('.chip').forEach(e=>e.animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:500,iterations:2}))}}
+async function finishCustomer(ok,shared,wow){const c=G.c,o=c.o;hamadPose('happy');$('hamad').className='cheer';
+ let stars=3-Math.min(2,c.mist)-(c.late?1:0);stars=Math.max(1,stars);
+ const nItems=o.type==='want'?o.items.length:o.type==='box'||o.type==='will'?o.n:1;let coins=4*nItems+stars*2+(shared?6:0)+(wow?4:0);
+ const sp2=!shared&&BOX.includes(G.special);if(sp2)coins*=2;
+ custPose('h');$('cust').className='hop';sfx(stars===3?'great':'good');sparks(800,330,22);
+ const line=shared?null:(wow?c.id+'.wow':c.id+'.happy.'+Math.floor(Math.random()*3));
+ const ss=[];if(line)ss.push(line);if(!shared&&Math.random()<.25)ss.push('hamad.here');
+ const pv=say(ss);
+ for(let i=0;i<stars;i++){setTimeout(()=>{flyImg(sp('star'),800,300,250,50,70,700).then(()=>{sfx('star')});},i*220)}
+ if(sp2)popText('Special ×2!',700,200,'#ffe36b');
+ popText('+'+coins,880,250);coinsFly(coins,820,330);
+ G.stars+=stars;G.coins+=coins;S.stars+=stars;S.served++;save();$('dayStars').textContent=G.stars;G.okCount++;
+ G.dots[G.i].className='done';G.dots[G.i].textContent='★'.repeat(1);
+ await pv;await wait(500);if(!G||G.c!==c)return;
+ if(Math.random()<.3&&!shared)await say(c.id+'.bye');if(!G||G.c!==c)return;const g0=G;
+ const served=BOX.slice();endCust();
+ $('hamad').className='';
+ // sentence builder every 3rd success
+ if(!shared&&G.okCount%3===0&&served.length){await sentenceBuilder(pick(served))}
+ await wait(250);if(G!==g0)return;nextCustomer()}
+function endCust(){$('sPlay').classList.remove('ask');const cu=$('cust');cu.className='';cu.style.transform='translateX(-800px)';cu.style.opacity=0;$('bubble').classList.add('hide');$('answers').classList.remove('on');const kc=$('kidCard');if(kc)kc.remove();clearBox();if(G){G.canServe=false;G.c=null}hamadPose('idle')}
+
+/* ---- sentence builder (label the lunchbox) ---- */
+function sentenceBuilder(id){return new Promise(res=>{const sent=sentOf(id);const words=sent.split(' ');let k=0,mist=0;
+ const b=modal(`<div class="title" style="font-size:48px">✏️ Label the lunchbox!</div><div style="display:flex;align-items:center;justify-content:center;gap:20px;margin-top:6px"><img src="${sp(id)}" style="width:150px;height:150px;object-fit:contain"><div style="font-size:28px;color:#a06a3a;text-align:left">Tap the words in order.<br><b style="color:#e2508f">Capital letter</b> first, <b style="color:#2b86e0">full stop .</b> at the end!</div></div><div id="sLine"></div><div id="sTiles" style="margin-top:6px"></div>`);
+ say('n.build');const L=b.querySelector('#sLine'),T=b.querySelector('#sTiles');
+ shuf(words.map((w,i)=>({w,i}))).forEach(({w,i})=>{const t=document.createElement('div');t.className='wtile';t.textContent=w;t.addEventListener('click',async()=>{unlockAudio();if(t.classList.contains('used'))return;
+   if(words[k]===w){t.classList.add('used');const s=document.createElement('span');const fc=/^[A-Z]/.test(w)?`<b class="cap">${w[0]}</b>${w.slice(1)}`:w;s.innerHTML=fc.replace(/\.$/,'<b class="dot">.</b>');L.appendChild(s);k++;sfx('pop');
+    if(k===words.length){sfx('great');sparks(800,420,24);await say('n.sent.'+id);const g=mist?4:8;popText('+'+g,780,380);await coinsFly(g,800,450);closeModal();res()}}
+   else{mist++;sfx('bad');t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad')}});T.appendChild(t)})})}
+
+/* ---- day end ---- */
+async function endDay(){const g=G;const max=g.n*3,r=g.stars/max;const rate=r>=.85?3:r>=.6?2:1;
+ S.day++;if(S.set.limit){if(S.lim.date!==today())S.lim={date:today(),n:0};S.lim.n++}save();
+ const newly=Object.entries(LOCS).filter(([k,l])=>l.unlock===S.day);
+ music('m_title');
+ const b=modal(`<div class="title" style="font-size:60px">The shop is closed!</div>
+  <div style="display:flex;justify-content:center;gap:10px;margin:14px 0">${[1,2,3].map(i=>`<img src="${sp('star')}" style="width:120px;${i>rate?'filter:grayscale(1) opacity(.35)':''}">`).join('')}</div>
+  <div style="font-size:38px;display:flex;justify-content:center;gap:50px"><span>⭐ ${g.stars} / ${max}</span><span><img src="${sp('coin')}" style="width:44px;vertical-align:middle"> +${g.coins}</span></div>
+  <div id="eb" style="display:flex;gap:24px;justify-content:center;margin-top:26px;flex-wrap:wrap"></div>`);
+ await say(['n.dayend','n.star'+rate]);
+ const eb=b.querySelector('#eb');const btn=(t,cls,fn)=>{const x=document.createElement('button');x.className='btn '+cls;x.style.cssText='position:relative;width:300px;height:96px;font-size:36px';x.innerHTML=t;tap(x,fn);eb.appendChild(x)};
+ if(g.dayDone)return;g.dayDone=true;
+ const bonus=(S.day%2===1);// every 2nd day
+ if(bonus)btn('🔊 Sound game','b',()=>{closeModal();blender()});
+ if(owned('oven')&&S.day%3===0)btn('🥞 Pancakes','p',()=>{closeModal();pancake()});
+ btn('🛒 Shop','w',()=>{closeModal();openShop('map')});
+ btn('▶ Next day','g',()=>{closeModal();if(limitHit())return restScreen();goMap()});
+ G=null;
+ if(newly.length){await wait(400);toast('New place: '+newly[0][1].n+'!',2600);sfx('great');await say(['n.unlock','n.newplace'])}}
+
+/* ================= SHOP ================= */
+let shopBack='sTitle',shopCat='food';
+function openShop(back){shopBack=back;show('sShop');music('m_title');say('n.shop');renderShop()}
+function renderShop(){const T=$('shTabs');T.innerHTML='';[['food','🍎 Food'],['kit','🍳 Kitchen'],['decor','🪴 Decor'],['hamad','👦 Hamad']].forEach(([k,n])=>{const t=document.createElement('div');t.className='tab'+(shopCat===k?' on':'');t.textContent=n;tap(t,()=>{shopCat=k;renderShop()});T.appendChild(t)});
+ const Gd=$('shGrid');Gd.innerHTML='';
+ if(shopCat==='hamad'){const def={id:'o_def',n:'Hamad',ic:'hamad_happy',price:0,outfit:'hamad'};[def,...ITEMS.filter(i=>i.cat==='hamad')].forEach(it=>{const own=it.price===0||owned(it.id);const on=S.outfit===it.outfit;const d=document.createElement('div');d.className='card'+(own?' own':'');d.innerHTML=`<img src="${sp(it.ic)}" style="height:200px;width:160px"><div class="n">${it.n}</div><div class="pr">${own?(on?'✔ Wearing':'Tap to wear'):`<img src="${sp('coin')}">${it.price}`}</div>`;tap(d,()=>{if(own){S.outfit=it.outfit;save();sfx('pop');renderShop()}else buy(it)});Gd.appendChild(d)});return}
+ ITEMS.filter(i=>i.cat===shopCat).forEach(it=>{const own=owned(it.id);const d=document.createElement('div');d.className='card'+(own?' own':'');
+  const sub=it.gives?`<div style="display:flex;justify-content:center;gap:2px;margin-top:4px">${it.gives.map(g=>`<img src="${sp(g)}" style="width:44px;height:44px">`).join('')}</div>`:'';
+  d.innerHTML=`<img src="${sp(it.ic)}"><div class="n">${it.n}</div>${sub}${it.note?`<div style="font-size:20px;color:#e2508f">${it.note}</div>`:''}<div class="pr">${own?'✔ Yours':`<img src="${sp('coin')}">${it.price}`}</div>`;
+  tap(d,()=>{if(!own)buy(it);else if(it.gives)say(it.gives.map(g=>'n.name.'+g))});Gd.appendChild(d)})}
+function buy(it){if(S.coins<it.price){sfx('bad');say('n.nocoins');toast('You need more coins! 🪙');return}
+ const b=modal(`<img src="${sp(it.ic)}" style="height:180px"><div class="title" style="font-size:46px">Buy ${it.n} for ${it.price} coins?</div><div style="display:flex;gap:30px;justify-content:center;margin-top:24px"><button class="btn g" id="y" style="position:relative;width:240px;height:84px;font-size:36px">Buy</button><button class="btn w" id="n" style="position:relative;width:240px;height:84px;font-size:36px">Not now</button></div>`);
+ tap(b.querySelector('#n'),closeModal);tap(b.querySelector('#y'),()=>{S.coins-=it.price;S.own.push(it.id);if(it.outfit)S.outfit=it.outfit;save();closeModal();sfx('great');sparks(800,450,30);refreshHud();say(['n.bought',...(it.gives||[]).map(g=>'n.name.'+g)]);renderShop()})}
+tap($('shBack'),()=>{if(shopBack==='map'){if(limitHit())return restScreen();goMap()}else goTitle()});
+
+/* ================= FOOD BOOK ================= */
+let bookBack='sTitle',bookCat='all';
+function openBook(back){bookBack=back;show('sBook');say('n.book');renderBook()}
+function renderBook(){const T=$('bkTabs');T.innerHTML='';[['all','All'],['h','😊 Healthy'],['u','😟 Not healthy'],['tri','🔺 Triangle']].forEach(([k,n])=>{const t=document.createElement('div');t.className='tab'+(bookCat===k?' on':'');t.textContent=n;tap(t,()=>{bookCat=k;renderBook()});T.appendChild(t)});
+ const Gd=$('bkGrid');Gd.innerHTML='';const all=FOODS.map(f=>f[0]);$('bkCount').textContent=`📖 ${all.filter(x=>S.book.includes(x)).length}/${all.length}`;
+ all.filter(x=>bookCat==='all'||(bookCat==='h'&&F[x].h)||(bookCat==='u'&&!F[x].h)||(bookCat==='tri'&&F[x].tags.includes('triangle'))).forEach(x=>{const has=S.book.includes(x)||['flour','honey'].includes(x)&&owned('oven');const d=document.createElement('div');d.className='card'+(has?'':' lock');
+  d.innerHTML=`<img src="${sp(x)}"><div class="n" style="font-size:22px">${has?cap(F[x].nm):'?'}</div>${has?`<div class="hl">${F[x].h?'✅':'❌'}</div>`:''}`;
+  tap(d,()=>{if(!has){sfx('bad');toast('Serve it to a customer to collect it!',1800);return}d.animate([{transform:'scale(1.12)'},{transform:'none'}],{duration:400});
+   modal(`<img src="${sp(x)}" style="height:220px"><div class="title" style="font-size:64px">${cap(F[x].nm)}</div><div style="font-size:40px;margin:10px 0;color:${F[x].h?'#3ea52b':'#e2508f'};font-weight:700">${F[x].h?'Healthy 😊':'Not healthy 😟'}</div><div style="font-size:34px;background:#fff3dc;border-radius:20px;padding:14px">${sentOf(x)}</div><div style="font-size:26px;margin-top:10px;color:#a06a3a">${F[x].tags.includes('fruit')?'🍎 Fruit':F[x].tags.includes('veg')?'🥕 Vegetable':''} ${F[x].tags.includes('triangle')?'· 🔺 Triangle shape':''} ${F[x].tags.includes('ch')?'· sound: ch':''} ${F[x].tags.includes('oo')?'· sound: oo':''}</div><button class="btn g" id="bOk" style="position:relative;margin-top:22px;width:220px;height:80px;font-size:36px">OK</button>`);
+   tap($('bOk'),closeModal);say(['n.name.'+x,300,'n.sent.'+x])});Gd.appendChild(d)})}
+tap($('bkBack'),()=>bookBack==='sTitle'?goTitle():show(bookBack));
+
+/* ================= SOUND BLENDER ================= */
+async function blender(){show('sBlend');music('m_shop');const B=$('blends'),W=$('words');B.innerHTML='';W.innerHTML='';
+ const keys=['ch','oo','th'];const pos={ch:240,oo:650,th:1060};let sel=null,left=0,mist=0;
+ keys.forEach(k=>{const d=document.createElement('div');d.className='blend';d.style.left=pos[k]+'px';d.innerHTML=`<b>${k}</b><img src="${sp('blender')}">`;d.dataset.k=k;d.addEventListener('click',()=>{unlockAudio();if(sel)drop(sel,k);else say('n.'+k)});B.appendChild(d)});
+ const list=shuf(keys.flatMap(k=>shuf(WORDS[k]).slice(0,k==='th'?2:3).map(w=>({k,w:w[0],v:w[1]}))));left=list.length;
+ preKeys(list.map(x=>'n.'+x.v));
+ list.forEach((it,i)=>{const d=document.createElement('div');d.className='word';d.textContent=it.w;const x=120+(i%4)*350+rnd(-20,20),y=150+Math.floor(i/4)*110;d.style.left=x+'px';d.style.top=y+'px';d._h={x,y};d._it=it;
+  let st=null,mv=false;d.addEventListener('pointerdown',e=>{unlockAudio();st=pt(e);mv=false;d.style.transition='none';d.setPointerCapture&&d.setPointerCapture(e.pointerId)});
+  d.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);if(!mv&&Math.hypot(p.x-st.x,p.y-st.y)>12)mv=true;if(mv){d.style.left=(d._h.x+p.x-st.x)+'px';d.style.top=(d._h.y+p.y-st.y)+'px'}});
+  d.addEventListener('pointerup',e=>{if(!st)return;const p=pt(e);st=null;d.style.transition='';if(mv){const k=keys.find(k=>p.x>pos[k]&&p.x<pos[k]+300&&p.y>480);if(k)return drop(d,k);d.style.left=d._h.x+'px';d.style.top=d._h.y+'px'}else{document.querySelectorAll('.word').forEach(w=>w.classList.remove('sel'));sel=d;d.classList.add('sel');say('n.'+it.v)}});W.appendChild(d)});
+ async function drop(d,k){const it=d._it;d.classList.remove('sel');sel=null;
+  if(it.k===k){left--;sfx('good');d.style.left=(pos[k]+150-d.offsetWidth/2)+'px';d.style.top='560px';d.style.transform='scale(.3)';d.style.opacity=0;sparks(pos[k]+150,600,14);setTimeout(()=>d.remove(),400);say('n.'+it.v);
+   if(left===0){await wait(900);sfx('great');const g=Math.max(6,16-mist*2);toast('Super! +'+g+' 🪙',2000);await say('n.super');await coinsFly(g,800,450);await wait(400);goMap()}}
+  else{mist++;sfx('bad');d.style.left=d._h.x+'px';d.style.top=d._h.y+'px';say(['n.try',200,'n.'+it.v])}}
+ await say('n.blender')}
+
+/* ================= PANCAKE ================= */
+async function pancake(){show('sPan');music('m_shop');const P=$('pkArea');P.innerHTML='';$('pkHdr').textContent='Pancake time! What do we need?';
+ const need=['honey','egg','banana','milk','flour'],bad=['soda','chips','chocolate','burger'];let got=0;
+ const bowl=document.createElement('div');bowl.id='bowl';bowl.innerHTML=`<svg viewBox="0 0 400 260" width="400" height="260"><ellipse cx="200" cy="70" rx="190" ry="50" fill="#d9ecf7" stroke="#7fb6d6" stroke-width="8"/><path d="M12 70 Q30 250 200 250 Q370 250 388 70" fill="#bfe0f2" stroke="#7fb6d6" stroke-width="8"/><ellipse id="batter" cx="200" cy="75" rx="160" ry="36" fill="#f6dc9c" opacity="0"/></svg><div id="inBowl" style="position:absolute;left:80px;top:10px;display:flex;gap:4px"></div>`;P.appendChild(bowl);
+ const list=shuf(need.concat(bad));list.forEach((x,i)=>{const d=document.createElement('div');d.className='ing';d.style.left=(70+(i%9)*165)+'px';d.style.top=(i%2?250:150)+'px';d.innerHTML=`<img src="${sp(x)}"><span>${cap(F[x].nm)}</span>`;
+  tap(d,async()=>{sayOver('n.name.'+x);if(need.includes(x)){d.classList.add('in');const r=d.getBoundingClientRect(),s=stage.getBoundingClientRect();await flyImg(sp(x),(r.left-s.left)/SC+75,(r.top-s.top)/SC+60,800,470,100,500);sfx('drop');const im=document.createElement('img');im.src=sp(x);im.style.cssText='width:56px;height:56px;object-fit:contain';$('inBowl').appendChild(im);got++;if(got===need.length)mix()}
+   else{sfx('bad');d.animate([{transform:'translateX(-12px)'},{transform:'translateX(12px)'},{transform:'none'}],{duration:300});setTimeout(()=>say('n.nothealthy'),500)}});P.appendChild(d)});
+ await say(['n.pancake','n.pk.need']);
+ async function mix(){P.querySelectorAll('.ing').forEach(e=>e.classList.add('in'));$('pkHdr').textContent='Mix it! Tap the bowl!';say('n.pk.mix');let n=0;const bt=$('batter');
+  const h=()=>{n++;sfx('stir');bowl.animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'none'}],{duration:200});bt.setAttribute('opacity',Math.min(1,n/10));$('inBowl').style.opacity=1-n/10;if(n>=12){bowl.removeEventListener('click',h);cook()}};bowl.addEventListener('click',h)}
+ async function cook(){$('pkHdr').textContent='Flip the pancake when the bar is green!';bowl.style.transition='opacity .5s';bowl.style.opacity=0;await wait(500);bowl.remove();
+  const pan=document.createElement('div');pan.style.cssText='position:absolute;left:560px;top:380px;width:480px;height:300px';pan.innerHTML=`<svg viewBox="0 0 480 300" width="480" height="300"><rect x="400" y="120" width="80" height="30" rx="12" fill="#5b4636"/><ellipse cx="220" cy="150" rx="210" ry="110" fill="#3a3a3a"/><ellipse cx="220" cy="140" rx="185" ry="92" fill="#555"/><ellipse id="cake" cx="220" cy="140" rx="130" ry="64" fill="#f3d38c"/></svg>`;P.appendChild(pan);
+  const bar=document.createElement('div');bar.style.cssText='position:absolute;left:500px;top:720px;width:600px;height:44px;border-radius:22px;background:linear-gradient(90deg,#f6dc9c 0 45%,#7fd85a 45% 70%,#c96a2a 70%);box-shadow:0 0 0 5px #fff';bar.innerHTML='<i style="position:absolute;top:-12px;width:14px;height:68px;border-radius:7px;background:#3b2414;left:0"></i>';P.appendChild(bar);
+  const fb=document.createElement('button');fb.className='btn g';fb.textContent='Flip!';fb.style.cssText='left:1180px;top:690px;width:260px;height:100px;font-size:46px';P.appendChild(fb);
+  let side=0,v=0,run=true,t0=performance.now();sfx('sizzle');const sz=setInterval(()=>sfx('sizzle'),900);
+  const step=()=>{if(!run)return;v=Math.min(1,(performance.now()-t0)/4200);bar.querySelector('i').style.left=(v*586)+'px';const c=pan.querySelector('#cake');c.setAttribute('fill',v<.45?'#f3d38c':v<.7?'#e0a85a':'#a8602a');if(v>=1){run=false;fb.click()}else requestAnimationFrame(step)};requestAnimationFrame(step);
+  fb.addEventListener('click',async()=>{unlockAudio();if(fb.disabled)return;const good=v>=.45&&v<.72;sfx('flip');pan.querySelector('#cake').animate([{transform:'translateY(0)'},{transform:'translateY(-120px) scaleY(.2)'},{transform:'translateY(0)'}],{duration:500});
+   if(!good){sfx('bad');toast(v<.45?'Too soon! Wait for green.':'Oops! A bit too brown.',1500);await say('n.try');t0=performance.now();run=true;requestAnimationFrame(step);return}
+   side++;if(side<2){toast('Great! Now the other side.',1400);sfx('good');t0=performance.now();run=true;requestAnimationFrame(step);return}
+   run=false;fb.disabled=true;clearInterval(sz);bar.remove();pan.innerHTML=`<img src="${sp('pancakes')}" style="width:340px;position:absolute;left:70px;top:-10px;animation:drop .5s">`;sfx('great');sparks(800,500,30);$('pkHdr').textContent='Yummy! A healthy pancake!';await say('n.pk.done');
+   await coinsFly(15,800,500);if(!S.book.includes('pancakes'))S.book.push('pancakes');['honey','flour'].forEach(x=>{if(!S.book.includes(x))S.book.push(x)});save();
+   const b=document.createElement('button');b.className='btn g';b.textContent='▶ Next day';b.style.cssText='left:1180px;top:690px;width:300px;height:100px;font-size:42px';fb.remove();P.appendChild(b);tap(b,()=>{if(limitHit())return restScreen();goMap()})});P.appendChild(fb)}}
+
+/* ================= BOOT ================= */
+const IMGS=['assets/img/bg_title.jpg','assets/img/shop.jpg','assets/img/bg_cafe.jpg','assets/img/bg_mill.jpg','assets/img/bg_kitchen.jpg',...FOODS.map(f=>sp(f[0])),...Object.keys(CUST).flatMap(c=>['n','h','s'].map(p=>sp(c+'_'+p))),...['hamad','hamadchef','hamadcap'].flatMap(h=>['idle','happy','think'].map(p=>sp(h+'_'+p))),...['lunchbox_open','lunchbox_closed','coin','star','bell','juicer','oven','blender','d_plant','d_poster','d_basket','d_clock','d_flowers','d_towers','d_awning','d_crates'].map(sp)];
+(async()=>{let n=0;const bar=$('lbar').firstElementChild;await Promise.all(IMGS.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{n++;bar.style.width=(n/IMGS.length*100)+'%';r()};i.src=u})));
+ $('lmsg').textContent='Ready!';$('lgo').style.display='block';
+ tap($('lgo'),()=>{audioInit();$('load').style.display='none';goTitle()})})();
+</script>
+</body>
+</html>
