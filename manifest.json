@@ -1,0 +1,1 @@
+{"name": "Hamad's Lunchbox Shop", "short_name": "Lunchbox Shop", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#2b1d14", "theme_color": "#2b1d14", "icons": [{"src": "assets/icon.png", "sizes": "512x512", "type": "image/png"}]}

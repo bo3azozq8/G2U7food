@@ -157,6 +157,10 @@ img{-webkit-user-drag:none;pointer-events:none}
 #lbar{width:700px;height:34px;border-radius:17px;background:#e8cfa8;overflow:hidden;box-shadow:inset 0 3px 6px rgba(0,0,0,.15)}
 #lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb02e,#7fd85a);transition:width .2s}
 </style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lunchbox Shop">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon.png">
 </head>
 <body>
 <div id="wrap"><div id="stage">
@@ -166,7 +170,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <button class="btn g" id="lgo" style="position:relative;display:none;width:340px;height:110px;font-size:52px">▶ Start</button></div>
 
 <!-- TITLE -->
-<div class="scr" id="sTitle"><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
+<div class="scr" id="sTitle"><button class="ibtn" id="bFull" style="right:24px;top:20px;width:90px;height:90px;font-size:44px;z-index:5">⛶</button><div class="bg" style="background-image:url(assets/img/bg_title.jpg)"></div>
  <div id="tTitle">Hamad's Lunchbox Shop</div>
  <div id="tSub">Unit 7 · Eat Well, Feel Great!</div>
  <div id="tMade">Made by: Saud AlHoli</div>
@@ -704,6 +708,15 @@ const IMGS=['assets/img/bg_title.jpg','assets/img/shop.jpg','assets/img/bg_cafe.
 (async()=>{let n=0;const bar=$('lbar').firstElementChild;await Promise.all(IMGS.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{n++;bar.style.width=(n/IMGS.length*100)+'%';r()};i.src=u})));
  $('lmsg').textContent='Ready!';$('lgo').style.display='block';
  tap($('lgo'),()=>{audioInit();$('load').style.display='none';goTitle()})})();
+
+/* ===== full screen ===== */
+(function(){const d=document.documentElement;const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fullHelp(){const b=modal(`<div class="title" style="font-size:46px;margin-bottom:16px">Full screen</div><div style="font-size:34px;line-height:1.5;text-align:right;direction:rtl">للعب بملء الشاشة على الآيباد أو الآيفون:<br>١. افتح اللعبة في Safari<br>٢. اضغط زر المشاركة ⬆️<br>٣. اختر «إضافة إلى الشاشة الرئيسية»<br>٤. افتح اللعبة من أيقونتها</div><button class="btn g" id="fOk" style="position:relative;margin-top:24px;width:240px;height:80px;font-size:36px">OK</button>`);tap(b.querySelector('#fOk'),closeModal)}
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+const B=document.getElementById('bFull');if(standalone)B.style.display='none';
+tap(B,()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ const f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return fullHelp();try{const r=f.call(d);if(r&&r.catch)r.catch(fullHelp)}catch(e){fullHelp()}});
+addEventListener('fullscreenchange',()=>setTimeout(fit,50));addEventListener('webkitfullscreenchange',()=>setTimeout(fit,50));})();
 </script>
 </body>
 </html>
